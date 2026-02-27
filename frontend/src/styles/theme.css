@@ -2,25 +2,23 @@
 
 :root {
   /* Brand */
-  --aisee-primary: #7c3aed; /* violet */
-  --aisee-secondary: #22c55e; /* green accent */
-  --aisee-accent: #f59e0b; /* amber */
+  --aisee-primary: #8b5cf6;     /* softer lavender */
+  --aisee-secondary: #a78bfa;   /* light lavender for hover/badges */
+  --aisee-accent: #6d28d9;      /* deep purple for emphasis */
 
-  /* Surfaces (light defaults, dark is primary via [data-theme=dark]) */
-  --aisee-background: #ffffff;
-  --aisee-surface: #f8fafc;
-  --aisee-surface-hover: #f1f5f9;
+  --aisee-background: #1b1630;        /* deep indigo-purple */
+  --aisee-surface: rgba(255,255,255,0.06);
+  --aisee-surface-hover: rgba(255,255,255,0.10);
 
-  /* Text */
-  --aisee-text-primary: #0f172a;
-  --aisee-text-secondary: #475569;
-  --aisee-text-muted: #64748b;
+  --aisee-text-primary: #f3f4f6;
+  --aisee-text-secondary: rgba(243,244,246,0.75);
+  --aisee-text-muted: rgba(243,244,246,0.55);
 
   /* Borders + shadows */
-  --aisee-border: rgba(15, 23, 42, 0.10);
-  --aisee-border-hover: rgba(15, 23, 42, 0.16);
-  --aisee-shadow: 0 1px 2px 0 rgb(2 6 23 / 0.06), 0 1px 3px 0 rgb(2 6 23 / 0.10);
-  --aisee-shadow-lg: 0 16px 30px -12px rgb(2 6 23 / 0.25);
+  --aisee-border: rgba(255,255,255,0.12);
+  --aisee-border-hover: rgba(255,255,255,0.18);
+  --aisee-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.30);
+  --aisee-shadow-lg: 0 20px 40px -20px rgb(0 0 0 / 0.65);
 
   /* Radii */
   --aisee-radius: 10px;
@@ -42,22 +40,6 @@
   --aisee-gradient: radial-gradient(1200px circle at 20% 10%, rgba(124, 58, 237, 0.18), transparent 50%),
                     radial-gradient(900px circle at 80% 20%, rgba(34, 197, 94, 0.12), transparent 55%),
                     radial-gradient(700px circle at 60% 90%, rgba(245, 158, 11, 0.10), transparent 55%);
-}
-
-[data-theme="dark"] {
-  --aisee-background: #050814;
-  --aisee-surface: rgba(255, 255, 255, 0.04);
-  --aisee-surface-hover: rgba(255, 255, 255, 0.07);
-
-  --aisee-text-primary: #e5e7eb;
-  --aisee-text-secondary: rgba(229, 231, 235, 0.72);
-  --aisee-text-muted: rgba(229, 231, 235, 0.55);
-
-  --aisee-border: rgba(255, 255, 255, 0.10);
-  --aisee-border-hover: rgba(255, 255, 255, 0.16);
-
-  --aisee-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.30);
-  --aisee-shadow-lg: 0 20px 40px -20px rgb(0 0 0 / 0.65);
 }
 
 * {
