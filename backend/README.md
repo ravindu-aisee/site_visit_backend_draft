@@ -15,10 +15,12 @@
 
 3. **Run the FastAPI app**:
    ```bash
-   uvicorn main:app --reload
+   uvicorn backend.main:app --reload
    ```
    - The app will be available at [http://127.0.0.1:8000](http://127.0.0.1:8000)
    - Interactive API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+   > **Note:** If you see import errors, make sure you are running from the parent directory and using the module path (`backend.main:app`).
 
 ## Minimal FastAPI Example
 
