@@ -101,7 +101,7 @@ export function PointOfInterestPage() {
     return (
       <div className="aisee-page">
         <div className="aisee-container">
-          <h1 className="aisee-heading-1">Points</h1>
+          <h1 className="aisee-heading-1">Points of interest</h1>
           <div className="empty-state">
             <p>Loading points...</p>
           </div>
@@ -114,7 +114,7 @@ export function PointOfInterestPage() {
     return (
       <div className="aisee-page">
         <div className="aisee-container">
-          <h1 className="aisee-heading-1">Points</h1>
+          <h1 className="aisee-heading-1">Points of interest</h1>
           <div className="empty-state">
             <h3>Error</h3>
             <p>{error}</p>
@@ -131,7 +131,7 @@ export function PointOfInterestPage() {
     <div className="aisee-page">
       <div className="aisee-container">
         <div className="page-header">
-          <h1 className="aisee-heading-1">Points</h1>
+          <h1 className="aisee-heading-1">Points of interest</h1>
           <button className="aisee-button" onClick={openCreateModal}>
             Create New Point
           </button>
@@ -140,9 +140,9 @@ export function PointOfInterestPage() {
         {points.length === 0 ? (
           <div className="empty-state">
             <h3>No Points</h3>
-            <p>Get started by creating your first point.</p>
+            <p>Get started by creating your first point of interest.</p>
             <button className="aisee-button" onClick={openCreateModal}>
-              Create Your First Point
+              Create Your First Point of Interest
             </button>
           </div>
         ) : (
@@ -184,13 +184,13 @@ export function PointOfInterestPage() {
                   
                   <div className="poi-card-actions">
                     <button 
-                      className="aisee-button--secondary"
+                      className="aisee-button aisee-button--secondary"
                       onClick={() => openEditModal(point)}
                     >
                       Edit
                     </button>
                     <button 
-                      className="button-danger"
+                      className="aisee-button button-danger"
                       onClick={() => handleDeletePoint(point.index)}
                     >
                       Delete

@@ -22,6 +22,7 @@ export const RoutesPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRoute, setEditingRoute] = useState<{ route: RouteForForm; index: number } | null>(null);
+  const [expandedRoutes, setExpandedRoutes] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     loadRoutes();
@@ -104,6 +105,18 @@ export const RoutesPage: React.FC = () => {
     setEditingRoute(null);
   };
 
+  const toggleRouteExpansion = (index: number) => {
+    setExpandedRoutes(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(index)) {
+        newSet.delete(index);
+      } else {
+        newSet.add(index);
+      }
+      return newSet;
+    });
+  };
+
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'high': return '#ef4444';
@@ -155,16 +168,16 @@ export const RoutesPage: React.FC = () => {
           <div style={{ display: 'grid', gap: 'var(--aisee-spacing-lg)' }}>
             {routes.map((route, index) => (
               <div key={index} className="aisee-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 'var(--aisee-spacing-md)' }}>
-                  <div>
-                    <h2 className="aisee-heading-2" style={{ margin: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: expandedRoutes.has(index) ? 'var(--aisee-spacing-md)' : 'var(--aisee-spacing-sm)' }}>
+                  <div style={{ flex: 1 }}>
+                    <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', fontWeight: '500', color: 'var(--aisee-text-primary)' }}>
                       {route.route_name}
-                    </h2>
-                    <p style={{ margin: '0.5rem 0', color: 'var(--aisee-text-muted)' }}>
-                      {route.stops.length} stops
+                    </h3>
+                    <p style={{ margin: 0, color: 'var(--aisee-text-muted)', fontSize: '0.875rem' }}>
+                      <strong>{route.stops.length}</strong> {route.stops.length === 1 ? 'stop' : 'stops'}
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                     <button
                       className="aisee-button aisee-button--secondary button-small"
                       onClick={() => openEditModal(route, index)}
@@ -180,11 +193,8 @@ export const RoutesPage: React.FC = () => {
                   </div>
                 </div>
 
-                {route.stops.length > 0 && (
-                  <div>
-                    <h3 style={{ fontSize: '1rem', fontWeight: '600', marginBottom: 'var(--aisee-spacing-md)' }}>
-                      Route Stops
-                    </h3>
+                {route.stops.length > 0 && expandedRoutes.has(index) && (
+                  <div style={{ marginBottom: 'var(--aisee-spacing-sm)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--aisee-spacing-sm)' }}>
                       {route.stops.map((stop, stopIndex) => (
                         <div 
@@ -253,6 +263,31 @@ export const RoutesPage: React.FC = () => {
                         </div>
                       ))}
                     </div>
+                  </div>
+                )}
+
+                {route.stops.length > 0 && (
+                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <button
+                      onClick={() => toggleRouteExpansion(index)}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: 'var(--aisee-primary)',
+                        cursor: 'pointer',
+                        fontSize: '0.875rem',
+                        padding: '0.25rem 0.5rem',
+                        borderRadius: '0.25rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.25rem'
+                      }}
+                    >
+                      {expandedRoutes.has(index) ? 'Hide stops' : 'Show stops'}
+                      <span style={{ fontSize: '0.75rem' }}>
+                        {expandedRoutes.has(index) ? '▲' : '▼'}
+                      </span>
+                    </button>
                   </div>
                 )}
               </div>

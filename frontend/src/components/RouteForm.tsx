@@ -142,7 +142,7 @@ export const RouteForm: React.FC<RouteFormProps> = ({
             className="aisee-input"
             value={selectedPoint}
             onChange={(e) => setSelectedPoint(e.target.value)}
-            style={{ flex: 1 }}
+            style={{ flex: 2 }}
           >
             <option value="">Select a point...</option>
             {availablePoints.map(point => (
@@ -155,7 +155,7 @@ export const RouteForm: React.FC<RouteFormProps> = ({
             className="aisee-input"
             value={selectedPriority}
             onChange={(e) => setSelectedPriority(e.target.value)}
-            style={{ minWidth: '100px' }}
+            style={{ flex: '0 0 120px' }}
           >
             <option value="high">High</option>
             <option value="medium">Medium</option>
