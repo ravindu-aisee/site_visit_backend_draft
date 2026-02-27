@@ -1,0 +1,26 @@
+{
+    "points": [
+        {
+            "description": "A room for demonstrations",
+            "tags": ["demo"],
+            "summary": "Demo Room",
+            "name": "Demo Room",
+            "image_url": "https://www.tripadvisor.com/Attraction_Review-g294265-d310900-Reviews-Singapore_Botanic_Gardens-Singapore.html"
+        },
+        {
+            "description": "Professor's office",
+            "tags": ["office"],
+            "summary": "Prof's Office",
+            "name": "Prof's Office",
+            "image_url": "https://www.tripadvisor.com/Attraction_Review-g294265-d310900-Reviews-Singapore_Botanic_Gardens-Singapore.html"
+        },
+        {
+            "description": "Room for user studies",
+            "tags": ["study"],
+            "summary": "User Study Room",
+            "name": "User Study Room",
+            "image_url": "https://www.tripadvisor.com/Attraction_Review-g294265-d310900-Reviews-Singapore_Botanic_Gardens-Singapore.html"
+        }
+    ],
+    "routes": []
+}

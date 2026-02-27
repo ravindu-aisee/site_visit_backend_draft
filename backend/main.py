@@ -24,9 +24,9 @@ def populate_demo_points():
     db = InMemoryDatabase()
     if not db.get_points():
         demo_points = [
-            Point(description="A room for demonstrations", tags=["demo"], summary="Demo Room"),
-            Point(description="Professor's office", tags=["office"], summary="Prof's Office"),
-            Point(description="Room for user studies", tags=["study"], summary="User Study Room")
+            Point(name="Demo Room", description="A room for demonstrations", tags=["demo"], summary="Demo Room"),
+            Point(name="Prof's Office", description="Professor's office", tags=["office"], summary="Prof's Office"),
+            Point(name="User Study Room", description="Room for user studies", tags=["study"], summary="User Study Room")
         ]
         for point in demo_points:
             db.add_point(point.dict())
