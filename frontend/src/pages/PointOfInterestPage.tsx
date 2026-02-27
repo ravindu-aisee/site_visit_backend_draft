@@ -1,319 +1,206 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { Modal } from '../components/Modal';
+import { POIForm } from '../components/POIForm';
+import { apiService } from '../services/api';
+import type { Point, PointWithIndex } from '../services/api';
 
-interface PointOfInterest {
-  id?: string;
-  name: string;
-  description: string;
-  latitude: number;
-  longitude: number;
-  category: string;
-  tags: string[];
-  address?: string;
-  website?: string;
-  phoneNumber?: string;
-  openingHours?: string;
-  rating?: number;
-}
-
-interface PointOfInterestPageProps {
-  poiId?: string;
-  onSave?: (poi: PointOfInterest) => void;
-  onCancel?: () => void;
-}
-
-export const PointOfInterestPage: React.FC<PointOfInterestPageProps> = ({
-  poiId,
-  onSave,
-  onCancel
-}) => {
-  const [poi, setPoi] = useState<PointOfInterest>({
-    name: '',
-    description: '',
-    latitude: 0,
-    longitude: 0,
-    category: 'general',
-    tags: [],
-    address: '',
-    website: '',
-    phoneNumber: '',
-    openingHours: '',
-    rating: 0
-  });
-  
-  const [tagInput, setTagInput] = useState('');
-  const [isEditing] = useState(!!poiId);
+export function PointOfInterestPage() {
+  const [points, setPoints] = useState<PointWithIndex[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingPoint, setEditingPoint] = useState<PointWithIndex | undefined>(undefined);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (poiId) {
-      // In a real app, you'd fetch the POI data from an API
-      // For now, we'll simulate loading data
-      console.log('Loading POI with ID:', poiId);
-    }
-  }, [poiId]);
+    loadPoints();
+  }, []);
 
-  const handleInputChange = (field: keyof PointOfInterest, value: string | number) => {
-    setPoi(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  const handleAddTag = () => {
-    if (tagInput.trim() && !poi.tags.includes(tagInput.trim())) {
-      setPoi(prev => ({
-        ...prev,
-        tags: [...prev.tags, tagInput.trim()]
+  const loadPoints = async () => {
+    try {
+      setLoading(true);
+      const data = await apiService.getPoints();
+      const pointsWithIndex: PointWithIndex[] = data.map((point, index) => ({
+        ...point,
+        index
       }));
-      setTagInput('');
+      setPoints(pointsWithIndex);
+      setError(null);
+    } catch (err) {
+      setError('Failed to load points. Please check if the server is running.');
+      console.error('Error loading points:', err);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleRemoveTag = (tagToRemove: string) => {
-    setPoi(prev => ({
-      ...prev,
-      tags: prev.tags.filter(tag => tag !== tagToRemove)
-    }));
-  };
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (onSave) {
-      onSave(poi);
+  const handleCreatePoint = async (pointData: Point) => {
+    try {
+      setIsSubmitting(true);
+      await apiService.createPoint(pointData);
+      setIsModalOpen(false);
+      setEditingPoint(undefined);
+      await loadPoints();
+    } catch (err) {
+      console.error('Error creating point:', err);
+      alert('Failed to create point');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const categories = [
-    'general',
-    'restaurant',
-    'hotel',
-    'attraction',
-    'shopping',
-    'transportation',
-    'healthcare',
-    'education',
-    'entertainment',
-    'outdoor'
-  ];
+  const handleUpdatePoint = async (pointData: Point) => {
+    if (editingPoint?.index === undefined) return;
+    
+    try {
+      setIsSubmitting(true);
+      await apiService.updatePoint(editingPoint.index, pointData);
+      setIsModalOpen(false);
+      setEditingPoint(undefined);
+      await loadPoints();
+    } catch (err) {
+      console.error('Error updating point:', err);
+      alert('Failed to update point');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeletePoint = async (index: number) => {
+    if (!confirm('Are you sure you want to delete this point?')) {
+      return;
+    }
+
+    try {
+      await apiService.deletePoint(index);
+      await loadPoints();
+    } catch (err) {
+      console.error('Error deleting point:', err);
+      alert('Failed to delete point');
+    }
+  };
+
+  const openCreateModal = () => {
+    setEditingPoint(undefined);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (point: PointWithIndex) => {
+    setEditingPoint(point);
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingPoint(undefined);
+  };
+
+  const handleFormSubmit = editingPoint ? handleUpdatePoint : handleCreatePoint;
+
+  if (loading) {
+    return (
+      <div className="aisee-page">
+        <div className="aisee-container">
+          <h1 className="aisee-heading-1">Points</h1>
+          <div className="empty-state">
+            <p>Loading points...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="aisee-page">
+        <div className="aisee-container">
+          <h1 className="aisee-heading-1">Points</h1>
+          <div className="empty-state">
+            <h3>Error</h3>
+            <p>{error}</p>
+            <button className="aisee-button" onClick={loadPoints}>
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="aisee-page">
       <div className="aisee-container">
-        <h1 className="aisee-heading-1">
-          {isEditing ? 'Edit Point of Interest' : 'Add New Point of Interest'}
-        </h1>
-        
-        <div className="aisee-card">
-          <form onSubmit={handleSubmit}>
-            <div className="aisee-grid aisee-grid--two">
-              <div>
-                <div className="aisee-form-group">
-                  <label htmlFor="name" className="aisee-label">
-                    Name *
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    className="aisee-input"
-                    value={poi.name}
-                    onChange={(e) => handleInputChange('name', e.target.value)}
-                    placeholder="Enter point of interest name"
-                    required
-                  />
-                </div>
-
-                <div className="aisee-form-group">
-                  <label htmlFor="description" className="aisee-label">
-                    Description
-                  </label>
-                  <textarea
-                    id="description"
-                    className="aisee-input aisee-textarea"
-                    value={poi.description}
-                    onChange={(e) => handleInputChange('description', e.target.value)}
-                    placeholder="Describe this point of interest..."
-                  />
-                </div>
-
-                <div className="aisee-form-group">
-                  <label htmlFor="category" className="aisee-label">
-                    Category
-                  </label>
-                  <select
-                    id="category"
-                    className="aisee-input"
-                    value={poi.category}
-                    onChange={(e) => handleInputChange('category', e.target.value)}
-                  >
-                    {categories.map(category => (
-                      <option key={category} value={category}>
-                        {category.charAt(0).toUpperCase() + category.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="aisee-form-group">
-                  <label htmlFor="address" className="aisee-label">
-                    Address
-                  </label>
-                  <input
-                    type="text"
-                    id="address"
-                    className="aisee-input"
-                    value={poi.address}
-                    onChange={(e) => handleInputChange('address', e.target.value)}
-                    placeholder="Street address"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="aisee-grid">
-                  <div className="aisee-form-group">
-                    <label htmlFor="latitude" className="aisee-label">
-                      Latitude *
-                    </label>
-                    <input
-                      type="number"
-                      id="latitude"
-                      className="aisee-input"
-                      value={poi.latitude}
-                      onChange={(e) => handleInputChange('latitude', parseFloat(e.target.value))}
-                      step="any"
-                      placeholder="0.000000"
-                      required
-                    />
-                  </div>
-
-                  <div className="aisee-form-group">
-                    <label htmlFor="longitude" className="aisee-label">
-                      Longitude *
-                    </label>
-                    <input
-                      type="number"
-                      id="longitude"
-                      className="aisee-input"
-                      value={poi.longitude}
-                      onChange={(e) => handleInputChange('longitude', parseFloat(e.target.value))}
-                      step="any"
-                      placeholder="0.000000"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="aisee-form-group">
-                  <label htmlFor="website" className="aisee-label">
-                    Website
-                  </label>
-                  <input
-                    type="url"
-                    id="website"
-                    className="aisee-input"
-                    value={poi.website}
-                    onChange={(e) => handleInputChange('website', e.target.value)}
-                    placeholder="https://example.com"
-                  />
-                </div>
-
-                <div className="aisee-form-group">
-                  <label htmlFor="phoneNumber" className="aisee-label">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    id="phoneNumber"
-                    className="aisee-input"
-                    value={poi.phoneNumber}
-                    onChange={(e) => handleInputChange('phoneNumber', e.target.value)}
-                    placeholder="+1 (555) 123-4567"
-                  />
-                </div>
-
-                <div className="aisee-form-group">
-                  <label htmlFor="openingHours" className="aisee-label">
-                    Opening Hours
-                  </label>
-                  <input
-                    type="text"
-                    id="openingHours"
-                    className="aisee-input"
-                    value={poi.openingHours}
-                    onChange={(e) => handleInputChange('openingHours', e.target.value)}
-                    placeholder="Mon-Fri: 9AM-5PM"
-                  />
-                </div>
-
-                <div className="aisee-form-group">
-                  <label htmlFor="rating" className="aisee-label">
-                    Rating (1-5)
-                  </label>
-                  <input
-                    type="number"
-                    id="rating"
-                    className="aisee-input"
-                    value={poi.rating}
-                    onChange={(e) => handleInputChange('rating', parseFloat(e.target.value))}
-                    min="1"
-                    max="5"
-                    step="0.1"
-                    placeholder="4.5"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="aisee-form-group">
-              <label className="aisee-label">
-                Tags
-              </label>
-              <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                <input
-                  type="text"
-                  className="aisee-input"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  placeholder="Add a tag..."
-                  onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-                />
-                <button
-                  type="button"
-                  className="aisee-button aisee-button--secondary"
-                  onClick={handleAddTag}
-                >
-                  Add Tag
-                </button>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                {poi.tags.map(tag => (
-                  <span key={tag} className="tag">
-                    {tag}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(tag)}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="aisee-form-actions">
-              <button type="submit" className="aisee-button">
-                {isEditing ? 'Update Point of Interest' : 'Create Point of Interest'}
-              </button>
-              <button
-                type="button"
-                className="aisee-button aisee-button--secondary"
-                onClick={onCancel}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
+        <div className="page-header">
+          <h1 className="aisee-heading-1">Points</h1>
+          <button className="aisee-button" onClick={openCreateModal}>
+            Create New Point
+          </button>
         </div>
+
+        {points.length === 0 ? (
+          <div className="empty-state">
+            <h3>No Points</h3>
+            <p>Get started by creating your first point.</p>
+            <button className="aisee-button" onClick={openCreateModal}>
+              Create Your First Point
+            </button>
+          </div>
+        ) : (
+          <div className="poi-cards-grid">
+            {points.map((point) => (
+              <div key={point.index} className="poi-card">
+                <div className="poi-card-header">
+                  <div>
+                    <h3 className="poi-card-title">{point.summary}</h3>
+                    <div className="poi-card-category">#{point.index}</div>
+                  </div>
+                </div>
+                
+                <p className="poi-card-description">{point.description}</p>
+                
+                {point.tags.length > 0 && (
+                  <div className="poi-card-tags">
+                    {point.tags.map((tag) => (
+                      <span key={tag} className="poi-card-tag">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                
+                <div className="poi-card-actions">
+                  <button 
+                    className="aisee-button--secondary"
+                    onClick={() => openEditModal(point)}
+                  >
+                    Edit
+                  </button>
+                  <button 
+                    className="button-danger"
+                    onClick={() => handleDeletePoint(point.index)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <Modal
+          isOpen={isModalOpen}
+          onClose={closeModal}
+          title={editingPoint ? 'Edit Point' : 'Create Point'}
+          size="medium"
+        >
+          <POIForm
+            point={editingPoint}
+            onSubmit={handleFormSubmit}
+            onCancel={closeModal}
+            isLoading={isSubmitting}
+          />
+        </Modal>
       </div>
     </div>
   );
-};
+}
