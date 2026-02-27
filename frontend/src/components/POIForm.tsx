@@ -17,14 +17,18 @@ export const POIForm: React.FC<POIFormProps> = ({
   const [formData, setFormData] = useState(() => {
     if (point) {
       return {
+        name: point.name,
         summary: point.summary,
         description: point.description,
+        image_url: point.image_url || '',
         tags: point.tags
       };
     }
     return {
+      name: '',
       summary: '',
       description: '',
+      image_url: '',
       tags: [] as string[]
     };
   });
@@ -72,6 +76,20 @@ export const POIForm: React.FC<POIFormProps> = ({
   return (
     <form onSubmit={handleSubmit}>
       <div className="aisee-form-group">
+        <label className="aisee-label" htmlFor="name">Name *</label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          className="aisee-input"
+          value={formData.name}
+          onChange={handleInputChange}
+          required
+          placeholder="Enter point name"
+        />
+      </div>
+
+      <div className="aisee-form-group">
         <label className="aisee-label" htmlFor="summary">Summary *</label>
         <input
           type="text"
@@ -96,6 +114,19 @@ export const POIForm: React.FC<POIFormProps> = ({
           required
           placeholder="Enter detailed description"
           rows={4}
+        />
+      </div>
+
+      <div className="aisee-form-group">
+        <label className="aisee-label" htmlFor="image_url">Image URL</label>
+        <input
+          type="url"
+          id="image_url"
+          name="image_url"
+          className="aisee-input"
+          value={formData.image_url}
+          onChange={handleInputChange}
+          placeholder="https://example.com/image.jpg"
         />
       </div>
 

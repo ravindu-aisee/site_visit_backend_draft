@@ -2,24 +2,30 @@
     "points": [
         {
             "description": "A room for demonstrations",
-            "tags": ["demo"],
-            "summary": "Demo Room",
+            "tags": [
+                "demo"
+            ],
+            "summary": "A room for demonstrations",
             "name": "Demo Room",
-            "image_url": "https://www.tripadvisor.com/Attraction_Review-g294265-d310900-Reviews-Singapore_Botanic_Gardens-Singapore.html"
+            "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1"
         },
         {
-            "description": "Professor's office",
-            "tags": ["office"],
-            "summary": "Prof's Office",
             "name": "Prof's Office",
-            "image_url": "https://www.tripadvisor.com/Attraction_Review-g294265-d310900-Reviews-Singapore_Botanic_Gardens-Singapore.html"
+            "description": "Professor's office",
+            "tags": [
+                "office"
+            ],
+            "summary": "Professor Suranga's office",
+            "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1"
         },
         {
             "description": "Room for user studies",
-            "tags": ["study"],
-            "summary": "User Study Room",
+            "tags": [
+                "study"
+            ],
+            "summary": "Room for user studies",
             "name": "User Study Room",
-            "image_url": "https://www.tripadvisor.com/Attraction_Review-g294265-d310900-Reviews-Singapore_Botanic_Gardens-Singapore.html"
+            "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1"
         }
     ],
     "routes": []

@@ -458,7 +458,7 @@ input[type="checkbox"] {
   background-color: var(--aisee-surface);
   border: 1px solid var(--aisee-border);
   border-radius: var(--aisee-radius-lg);
-  padding: var(--aisee-spacing-lg);
+  overflow: hidden;
   transition: all 0.2s ease;
   position: relative;
 }
@@ -467,6 +467,29 @@ input[type="checkbox"] {
   transform: translateY(-2px);
   box-shadow: var(--aisee-shadow-lg);
   border-color: var(--aisee-border-hover);
+}
+
+.poi-card-image {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(34, 197, 94, 0.1));
+  position: relative;
+}
+
+.poi-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.poi-card-image:hover img {
+  transform: scale(1.05);
+}
+
+.poi-card-content {
+  padding: var(--aisee-spacing-lg);
 }
 
 .poi-card-header {
@@ -500,6 +523,14 @@ input[type="checkbox"] {
   margin-bottom: var(--aisee-spacing-md);
   font-size: 0.9rem;
   line-height: 1.5;
+}
+
+.poi-card-summary {
+  color: var(--aisee-text-primary);
+  font-weight: 500;
+  margin-bottom: var(--aisee-spacing-sm);
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 
 .poi-card-coordinates {

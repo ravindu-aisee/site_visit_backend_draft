@@ -1,9 +1,11 @@
 const API_BASE_URL = 'http://localhost:8000';
 
 export interface Point {
+  name: string;
   description: string;
   tags: string[];
   summary: string;
+  image_url?: string;
 }
 
 export interface PointWithIndex extends Point {

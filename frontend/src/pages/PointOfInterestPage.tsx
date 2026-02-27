@@ -149,38 +149,53 @@ export function PointOfInterestPage() {
           <div className="poi-cards-grid">
             {points.map((point) => (
               <div key={point.index} className="poi-card">
-                <div className="poi-card-header">
-                  <div>
-                    <h3 className="poi-card-title">{point.summary}</h3>
-                    <div className="poi-card-category">#{point.index}</div>
-                  </div>
-                </div>
-                
-                <p className="poi-card-description">{point.description}</p>
-                
-                {point.tags.length > 0 && (
-                  <div className="poi-card-tags">
-                    {point.tags.map((tag) => (
-                      <span key={tag} className="poi-card-tag">
-                        {tag}
-                      </span>
-                    ))}
+                {point.image_url && (
+                  <div className="poi-card-image">
+                    <img 
+                      src={point.image_url} 
+                      alt={point.name}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
                   </div>
                 )}
                 
-                <div className="poi-card-actions">
-                  <button 
-                    className="aisee-button--secondary"
-                    onClick={() => openEditModal(point)}
-                  >
-                    Edit
-                  </button>
-                  <button 
-                    className="button-danger"
-                    onClick={() => handleDeletePoint(point.index)}
-                  >
-                    Delete
-                  </button>
+                <div className="poi-card-content">
+                  <div className="poi-card-header">
+                    <div>
+                      <h3 className="poi-card-title">{point.name}</h3>
+                      {/* <div className="poi-card-category">#{point.index}</div> */}
+                    </div>
+                  </div>
+                  
+                  <div className="poi-card-summary">{point.summary}</div>
+                  {/* <p className="poi-card-description">{point.description}</p> */}
+                  
+                  {point.tags.length > 0 && (
+                    <div className="poi-card-tags">
+                      {point.tags.map((tag) => (
+                        <span key={tag} className="poi-card-tag">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  
+                  <div className="poi-card-actions">
+                    <button 
+                      className="aisee-button--secondary"
+                      onClick={() => openEditModal(point)}
+                    >
+                      Edit
+                    </button>
+                    <button 
+                      className="button-danger"
+                      onClick={() => handleDeletePoint(point.index)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
