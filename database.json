@@ -1,0 +1,26 @@
+{
+    "points": [
+        {
+            "description": "A room for demonstrations",
+            "tags": [
+                "demo"
+            ],
+            "summary": "Demo Room"
+        },
+        {
+            "description": "Professor's office",
+            "tags": [
+                "office"
+            ],
+            "summary": "Prof's Office"
+        },
+        {
+            "description": "Room for user studies",
+            "tags": [
+                "study"
+            ],
+            "summary": "User Study Room"
+        }
+    ],
+    "routes": []
+}
