@@ -10,12 +10,12 @@
             "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1"
         },
         {
-            "name": "Prof's Office",
             "description": "Professor's office",
             "tags": [
                 "office"
             ],
-            "summary": "Professor Suranga's office",
+            "summary": "Professor's office",
+            "name": "Prof's Office",
             "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1"
         },
         {
@@ -28,5 +28,35 @@
             "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1"
         }
     ],
-    "routes": []
+    "routes": [
+        {
+            "route_name": "Route 1",
+            "stops": [
+                {
+                    "point": {
+                        "name": "Prof's Office",
+                        "description": "Professor's office",
+                        "tags": [
+                            "office"
+                        ],
+                        "summary": "Professor Suranga's office",
+                        "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1"
+                    },
+                    "priority": "medium"
+                },
+                {
+                    "point": {
+                        "name": "Demo Room",
+                        "description": "A room for demonstrations",
+                        "tags": [
+                            "demo"
+                        ],
+                        "summary": "A room for demonstrations",
+                        "image_url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1"
+                    },
+                    "priority": "medium"
+                }
+            ]
+        }
+    ]
 }

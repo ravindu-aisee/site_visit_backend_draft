@@ -1,450 +1,291 @@
 import React, { useState, useEffect } from 'react';
+import { apiService, type RouteOutput } from '../services/api';
+import { Modal } from '../components/Modal';
+import { RouteForm } from '../components/RouteForm';
 
-interface RoutePoint {
-  id: string;
-  name: string;
-  latitude: number;
-  longitude: number;
-  order: number;
-  estimatedDuration?: number; // minutes to reach this point
-  notes?: string;
+interface RouteForForm {
+  route_name: string;
+  stops: Array<{
+    point: {
+      name: string;
+      description: string;
+      tags: string[];
+      summary: string;
+      image_url?: string;
+    };
+    priority: string;
+  }>;
 }
 
-interface Route {
-  id?: string;
-  name: string;
-  description: string;
-  points: RoutePoint[];
-  totalDistance?: number; // in kilometers
-  estimatedTime?: number; // in minutes
-  difficulty?: 'easy' | 'moderate' | 'hard';
-  tags: string[];
-  isPublic: boolean;
-  createdAt?: Date;
-  updatedAt?: Date;
-}
-
-interface RoutesPageProps {
-  routeId?: string;
-  onSave?: (route: Route) => void;
-  onCancel?: () => void;
-}
-
-export const RoutesPage: React.FC<RoutesPageProps> = ({
-  routeId,
-  onSave,
-  onCancel
-}) => {
-  const [route, setRoute] = useState<Route>({
-    name: '',
-    description: '',
-    points: [],
-    difficulty: 'moderate',
-    tags: [],
-    isPublic: false
-  });
-  
-  const [tagInput, setTagInput] = useState('');
-  const [isEditing] = useState(!!routeId);
-  const [newPoint, setNewPoint] = useState<Omit<RoutePoint, 'id' | 'order'>>({
-    name: '',
-    latitude: 0,
-    longitude: 0,
-    estimatedDuration: 0,
-    notes: ''
-  });
+export const RoutesPage: React.FC = () => {
+  const [routes, setRoutes] = useState<RouteOutput[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingRoute, setEditingRoute] = useState<{ route: RouteForForm; index: number } | null>(null);
 
   useEffect(() => {
-    if (routeId) {
-      // In a real app, you'd fetch the route data from an API
-      console.log('Loading route with ID:', routeId);
+    loadRoutes();
+  }, []);
+
+  const loadRoutes = async () => {
+    try {
+      setIsLoading(true);
+      const routesData = await apiService.getRoutes();
+      setRoutes(routesData);
+    } catch (error) {
+      console.error('Failed to load routes:', error);
+    } finally {
+      setIsLoading(false);
     }
-  }, [routeId]);
-
-  const handleInputChange = (field: keyof Route, value: string | number | boolean) => {
-    setRoute(prev => ({
-      ...prev,
-      [field]: value
-    }));
   };
 
-  const handlePointInputChange = (field: keyof typeof newPoint, value: string | number) => {
-    setNewPoint(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  const handleAddPoint = () => {
-    if (newPoint.name.trim() && newPoint.latitude !== 0 && newPoint.longitude !== 0) {
-      const point: RoutePoint = {
-        ...newPoint,
-        id: Date.now().toString(),
-        order: route.points.length + 1
-      };
-      
-      setRoute(prev => ({
-        ...prev,
-        points: [...prev.points, point]
-      }));
-      
-      setNewPoint({
-        name: '',
-        latitude: 0,
-        longitude: 0,
-        estimatedDuration: 0,
-        notes: ''
+  const handleCreateRoute = async (route: RouteForForm) => {
+    try {
+      await apiService.createRoute({
+        route_name: route.route_name,
+        stops: route.stops.map(stop => ({
+          point: stop.point,
+          priority: stop.priority
+        }))
       });
+      setIsModalOpen(false);
+      await loadRoutes();
+    } catch (error) {
+      console.error('Failed to create route:', error);
+      alert('Failed to create route. Please try again.');
     }
   };
 
-  const handleRemovePoint = (pointId: string) => {
-    setRoute(prev => ({
-      ...prev,
-      points: prev.points
-        .filter(point => point.id !== pointId)
-        .map((point, index) => ({ ...point, order: index + 1 }))
-    }));
+  const handleEditRoute = async (route: RouteForForm) => {
+    if (!editingRoute) return;
+    
+    try {
+      await apiService.updateRoute(editingRoute.index, {
+        route_name: route.route_name,
+        stops: route.stops.map(stop => ({
+          point: stop.point,
+          priority: stop.priority
+        }))
+      });
+      setEditingRoute(null);
+      await loadRoutes();
+    } catch (error) {
+      console.error('Failed to update route:', error);
+      alert('Failed to update route. Please try again.');
+    }
   };
 
-  const handleMovePoint = (pointId: string, direction: 'up' | 'down') => {
-    setRoute(prev => {
-      const points = [...prev.points];
-      const currentIndex = points.findIndex(p => p.id === pointId);
-      
-      if (currentIndex === -1) return prev;
-      
-      const newIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
-      
-      if (newIndex < 0 || newIndex >= points.length) return prev;
-      
-      // Swap points
-      [points[currentIndex], points[newIndex]] = [points[newIndex], points[currentIndex]];
-      
-      // Update order numbers
-      return {
-        ...prev,
-        points: points.map((point, index) => ({ ...point, order: index + 1 }))
-      };
+  const handleDeleteRoute = async (index: number, routeName: string) => {
+    if (!confirm(`Are you sure you want to delete the route "${routeName}"?`)) {
+      return;
+    }
+
+    try {
+      await apiService.deleteRoute(index);
+      await loadRoutes();
+    } catch (error) {
+      console.error('Failed to delete route:', error);
+      alert('Failed to delete route. Please try again.');
+    }
+  };
+
+  const openEditModal = (route: RouteOutput, index: number) => {
+    setEditingRoute({
+      route: {
+        route_name: route.route_name,
+        stops: route.stops
+      },
+      index
     });
   };
 
-  const handleAddTag = () => {
-    if (tagInput.trim() && !route.tags.includes(tagInput.trim())) {
-      setRoute(prev => ({
-        ...prev,
-        tags: [...prev.tags, tagInput.trim()]
-      }));
-      setTagInput('');
+  const closeModal = () => {
+    setIsModalOpen(false);
+    setEditingRoute(null);
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high': return '#ef4444';
+      case 'medium': return '#f59e0b';
+      case 'low': return '#10b981';
+      default: return '#6b7280';
     }
   };
 
-  const handleRemoveTag = (tagToRemove: string) => {
-    setRoute(prev => ({
-      ...prev,
-      tags: prev.tags.filter(tag => tag !== tagToRemove)
-    }));
-  };
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (onSave) {
-      onSave(route);
-    }
-  };
-
-  const calculateTotalDistance = () => {
-    // This would typically use a mapping service to calculate actual distances
-    // For now, we'll use a simple approximation
-    if (route.points.length < 2) return 0;
-    
-    let totalDistance = 0;
-    for (let i = 0; i < route.points.length - 1; i++) {
-      const point1 = route.points[i];
-      const point2 = route.points[i + 1];
-      
-      // Simple distance calculation (not accurate for real-world use)
-      const latDiff = point2.latitude - point1.latitude;
-      const lonDiff = point2.longitude - point1.longitude;
-      const distance = Math.sqrt(latDiff * latDiff + lonDiff * lonDiff) * 111; // Rough km conversion
-      
-      totalDistance += distance;
-    }
-    
-    return Math.round(totalDistance * 10) / 10; // Round to 1 decimal place
-  };
-
-  const calculateTotalTime = () => {
-    return route.points.reduce((total, point) => total + (point.estimatedDuration || 0), 0);
-  };
+  if (isLoading) {
+    return (
+      <div className="aisee-page">
+        <div className="aisee-container">
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <p>Loading routes...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="aisee-page">
       <div className="aisee-container">
-        <h1 className="aisee-heading-1">
-          {isEditing ? 'Edit Route' : 'Create New Route'}
-        </h1>
-        
-        <div className="aisee-card">
-          <form onSubmit={handleSubmit}>
-            <div className="aisee-grid aisee-grid--two">
-              <div>
-                <div className="aisee-form-group">
-                  <label htmlFor="route-name" className="aisee-label">
-                    Route Name *
-                  </label>
-                  <input
-                    type="text"
-                    id="route-name"
-                    className="aisee-input"
-                    value={route.name}
-                    onChange={(e) => handleInputChange('name', e.target.value)}
-                    placeholder="Enter route name"
-                    required
-                  />
-                </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--aisee-spacing-xl)' }}>
+          <h1 className="aisee-heading-1">Routes</h1>
+          <button 
+            className="aisee-button"
+            onClick={() => setIsModalOpen(true)}
+          >
+            Create New Route
+          </button>
+        </div>
 
-                <div className="aisee-form-group">
-                  <label htmlFor="route-description" className="aisee-label">
-                    Description
-                  </label>
-                  <textarea
-                    id="route-description"
-                    className="aisee-input aisee-textarea"
-                    value={route.description}
-                    onChange={(e) => handleInputChange('description', e.target.value)}
-                    placeholder="Describe this route..."
-                  />
-                </div>
-
-                <div className="aisee-form-group">
-                  <label htmlFor="difficulty" className="aisee-label">
-                    Difficulty
-                  </label>
-                  <select
-                    id="difficulty"
-                    className="aisee-input"
-                    value={route.difficulty}
-                    onChange={(e) => handleInputChange('difficulty', e.target.value)}
-                  >
-                    <option value="easy">Easy</option>
-                    <option value="moderate">Moderate</option>
-                    <option value="hard">Hard</option>
-                  </select>
-                </div>
-
-                <div className="aisee-form-group">
-                  <label className="aisee-label">
-                    <input
-                      type="checkbox"
-                      checked={route.isPublic}
-                      onChange={(e) => handleInputChange('isPublic', e.target.checked)}
-                      style={{ marginRight: '0.5rem' }}
-                    />
-                    Make this route public
-                  </label>
-                </div>
-              </div>
-
-              <div>
-                <div className="aisee-form-group">
-                  <label className="aisee-label">Route Statistics</label>
-                  <div className="stats-box">
-                    <p className="stats-item">
-                      <strong>Points:</strong> {route.points.length}
-                    </p>
-                    <p className="stats-item">
-                      <strong>Estimated Distance:</strong> {calculateTotalDistance()} km
-                    </p>
-                    <p className="stats-item">
-                      <strong>Total Time:</strong> {Math.floor(calculateTotalTime() / 60)}h {calculateTotalTime() % 60}m
+        {routes.length === 0 ? (
+          <div className="aisee-card" style={{ textAlign: 'center', padding: '3rem' }}>
+            <h2 style={{ marginBottom: '1rem', color: 'var(--aisee-text-muted)' }}>No routes found</h2>
+            <p style={{ marginBottom: '2rem', color: 'var(--aisee-text-muted)' }}>
+              Get started by creating your first route
+            </p>
+            <button 
+              className="aisee-button"
+              onClick={() => setIsModalOpen(true)}
+            >
+              Create Your First Route
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'grid', gap: 'var(--aisee-spacing-lg)' }}>
+            {routes.map((route, index) => (
+              <div key={index} className="aisee-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 'var(--aisee-spacing-md)' }}>
+                  <div>
+                    <h2 className="aisee-heading-2" style={{ margin: 0 }}>
+                      {route.route_name}
+                    </h2>
+                    <p style={{ margin: '0.5rem 0', color: 'var(--aisee-text-muted)' }}>
+                      {route.stops.length} stops
                     </p>
                   </div>
-                </div>
-
-                <div className="aisee-form-group">
-                  <label className="aisee-label">
-                    Tags
-                  </label>
-                  <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                    <input
-                      type="text"
-                      className="aisee-input"
-                      value={tagInput}
-                      onChange={(e) => setTagInput(e.target.value)}
-                      placeholder="Add a tag..."
-                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-                    />
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <button
-                      type="button"
-                      className="aisee-button aisee-button--secondary"
-                      onClick={handleAddTag}
+                      className="aisee-button aisee-button--secondary button-small"
+                      onClick={() => openEditModal(route, index)}
                     >
-                      Add Tag
+                      Edit
+                    </button>
+                    <button
+                      className="aisee-button aisee-button--secondary button-small text-error"
+                      onClick={() => handleDeleteRoute(index, route.route_name)}
+                    >
+                      Delete
                     </button>
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                    {route.tags.map(tag => (
-                      <span key={tag} className="tag">
-                        {tag}
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveTag(tag)}
+                </div>
+
+                {route.stops.length > 0 && (
+                  <div>
+                    <h3 style={{ fontSize: '1rem', fontWeight: '600', marginBottom: 'var(--aisee-spacing-md)' }}>
+                      Route Stops
+                    </h3>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--aisee-spacing-sm)' }}>
+                      {route.stops.map((stop, stopIndex) => (
+                        <div 
+                          key={stopIndex}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            padding: 'var(--aisee-spacing-sm)',
+                            backgroundColor: 'var(--aisee-bg-subtle)',
+                            borderRadius: 'var(--aisee-border-radius)',
+                            border: '1px solid var(--aisee-border-light)'
+                          }}
                         >
-                          ×
-                        </button>
-                      </span>
-                    ))}
+                          <div 
+                            style={{
+                              minWidth: '24px',
+                              height: '24px',
+                              borderRadius: '50%',
+                              backgroundColor: 'var(--aisee-primary)',
+                              color: 'white',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              fontSize: '0.75rem',
+                              fontWeight: 'bold',
+                              marginRight: 'var(--aisee-spacing-sm)'
+                            }}
+                          >
+                            {stopIndex + 1}
+                          </div>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                              <span style={{ fontWeight: '500' }}>{stop.point.name}</span>
+                              <span 
+                                style={{
+                                  padding: '0.125rem 0.5rem',
+                                  fontSize: '0.75rem',
+                                  borderRadius: '0.25rem',
+                                  backgroundColor: getPriorityColor(stop.priority),
+                                  color: 'white',
+                                  textTransform: 'capitalize'
+                                }}
+                              >
+                                {stop.priority}
+                              </span>
+                            </div>
+                            {stop.point.description && (
+                              <p style={{ 
+                                margin: '0.25rem 0 0 0', 
+                                fontSize: '0.875rem',
+                                color: 'var(--aisee-text-muted)' 
+                              }}>
+                                {stop.point.description}
+                              </p>
+                            )}
+                            {stop.point.tags.length > 0 && (
+                              <div style={{ display: 'flex', gap: '0.25rem', marginTop: '0.25rem' }}>
+                                {stop.point.tags.map(tag => (
+                                  <span key={tag} className="tag">
+                                    {tag}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
-            </div>
+            ))}
+          </div>
+        )}
 
-            <div style={{ marginTop: 'var(--aisee-spacing-xl)' }}>
-              <h2 className="aisee-heading-2">Route Points</h2>
-              
-              {/* Add new point form */}
-              <div className="aisee-card" style={{ marginBottom: 'var(--aisee-spacing-lg)' }}>
-                <h3 style={{ margin: '0 0 var(--aisee-spacing-lg)', fontSize: '1.125rem', fontWeight: '600' }}>
-                  Add New Point
-                </h3>
-                <div className="aisee-grid aisee-grid--two">
-                  <div>
-                    <div className="aisee-form-group">
-                      <label className="aisee-label">Point Name *</label>
-                      <input
-                        type="text"
-                        className="aisee-input"
-                        value={newPoint.name}
-                        onChange={(e) => handlePointInputChange('name', e.target.value)}
-                        placeholder="Enter point name"
-                      />
-                    </div>
-                    <div className="aisee-grid">
-                      <div className="aisee-form-group">
-                        <label className="aisee-label">Latitude *</label>
-                        <input
-                          type="number"
-                          className="aisee-input"
-                          value={newPoint.latitude}
-                          onChange={(e) => handlePointInputChange('latitude', parseFloat(e.target.value))}
-                          step="any"
-                          placeholder="0.000000"
-                        />
-                      </div>
-                      <div className="aisee-form-group">
-                        <label className="aisee-label">Longitude *</label>
-                        <input
-                          type="number"
-                          className="aisee-input"
-                          value={newPoint.longitude}
-                          onChange={(e) => handlePointInputChange('longitude', parseFloat(e.target.value))}
-                          step="any"
-                          placeholder="0.000000"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <div>
-                    <div className="aisee-form-group">
-                      <label className="aisee-label">Estimated Duration (minutes)</label>
-                      <input
-                        type="number"
-                        className="aisee-input"
-                        value={newPoint.estimatedDuration}
-                        onChange={(e) => handlePointInputChange('estimatedDuration', parseInt(e.target.value))}
-                        placeholder="30"
-                      />
-                    </div>
-                    <div className="aisee-form-group">
-                      <label className="aisee-label">Notes</label>
-                      <input
-                        type="text"
-                        className="aisee-input"
-                        value={newPoint.notes}
-                        onChange={(e) => handlePointInputChange('notes', e.target.value)}
-                        placeholder="Additional notes..."
-                      />
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  className="aisee-button aisee-button--accent"
-                  onClick={handleAddPoint}
-                >
-                  Add Point to Route
-                </button>
-              </div>
+        <Modal
+          isOpen={isModalOpen}
+          onClose={closeModal}
+          title="Create New Route"
+          size="large"
+        >
+          <RouteForm
+            onSave={handleCreateRoute}
+            onCancel={closeModal}
+          />
+        </Modal>
 
-              {/* Route points list */}
-              {route.points.length > 0 && (
-                <div>
-                  <h3 style={{ margin: '0 0 var(--aisee-spacing-lg)', fontSize: '1.125rem', fontWeight: '600' }}>
-                    Route Points ({route.points.length})
-                  </h3>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--aisee-spacing-md)' }}>
-                    {route.points.map((point, index) => (
-                      <div key={point.id} className="route-point">
-                        <div className="route-point-number">
-                          {point.order}
-                        </div>
-                        <div className="route-point-content">
-                          <h4 className="route-point-title">
-                            {point.name}
-                          </h4>
-                          <p className="route-point-details">
-                            {point.latitude}, {point.longitude}
-                            {point.estimatedDuration && ` • ${point.estimatedDuration}min`}
-                            {point.notes && ` • ${point.notes}`}
-                          </p>
-                        </div>
-                        <div className="route-point-actions">
-                          <button
-                            type="button"
-                            className="aisee-button aisee-button--secondary button-small"
-                            onClick={() => handleMovePoint(point.id, 'up')}
-                            disabled={index === 0}
-                          >
-                            ↑
-                          </button>
-                          <button
-                            type="button"
-                            className="aisee-button aisee-button--secondary button-small"
-                            onClick={() => handleMovePoint(point.id, 'down')}
-                            disabled={index === route.points.length - 1}
-                          >
-                            ↓
-                          </button>
-                          <button
-                            type="button"
-                            className="aisee-button aisee-button--secondary button-small text-error"
-                            onClick={() => handleRemovePoint(point.id)}
-                          >
-                            ×
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="aisee-form-actions">
-              <button type="submit" className="aisee-button">
-                {isEditing ? 'Update Route' : 'Create Route'}
-              </button>
-              <button
-                type="button"
-                className="aisee-button aisee-button--secondary"
-                onClick={onCancel}
-              >
-                Cancel
-              </button>
-            </div>
-          </form>
-        </div>
+        <Modal
+          isOpen={!!editingRoute}
+          onClose={closeModal}
+          title="Edit Route"
+          size="large"
+        >
+          {editingRoute && (
+            <RouteForm
+              initialRoute={editingRoute.route}
+              onSave={handleEditRoute}
+              onCancel={closeModal}
+            />
+          )}
+        </Modal>
       </div>
     </div>
   );
