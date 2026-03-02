@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
-import openai
-import google.generativeai as genai
+from openai import OpenAI
+from google import genai
 
 load_dotenv()
 
@@ -16,22 +16,27 @@ def call_openai(prompt: str, model: str = "gpt-3.5-turbo") -> str:
     """
     if not OPENAI_API_KEY:
         raise ValueError("OPENAI_API_KEY not set in environment.")
-    openai.api_key = OPENAI_API_KEY
-    response = openai.ChatCompletion.create(
+    
+    client = OpenAI(api_key=OPENAI_API_KEY)
+    response = client.chat.completions.create(
         model=model,
         messages=[{"role": "user", "content": prompt}]
     )
-    return response.choices[0].message["content"].strip()
+    return response.choices[0].message.content.strip()
 
 
-def call_gemini(prompt: str, model: str = "gemini-pro") -> str:
+def call_gemini(prompt: str, model_name: str = "gemini-3-flash-preview") -> str:
     """
-    Call Google Gemini API with the given prompt.
+    Call Google Gemini API with the given prompt using the new API format.
     Returns the response as a string.
     """
     if not GEMINI_API_KEY:
         raise ValueError("GEMINI_API_KEY not set in environment.")
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel(model)
-    response = model.generate_content(prompt)
+    
+    # The client gets the API key from the environment variable `GEMINI_API_KEY`
+    client = genai.Client()
+    response = client.models.generate_content(
+        model=model_name,
+        contents=prompt
+    )
     return response.text.strip()
