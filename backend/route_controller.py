@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, BackgroundTasks, Query
-from models import Route, RouteWithId
+from models import Route, RouteWithId, QuestionUpdate
 from database_manager import DatabaseManager
 from llm_utils import get_route_description, generate_route_questions
 from typing import List, Optional
@@ -134,6 +134,46 @@ def regenerate_route_description(route_id: int):
     except Exception as e:
         print(f"Error regenerating route description: {e}")
         raise HTTPException(status_code=500, detail="Failed to generate route description")
+
+
+@router.get("/sites/{site_id}/questions")
+def get_questions_for_site(site_id: int):
+    """Get saved route questions for a specific site"""
+    db = DatabaseManager()
+    questions = db.get_questions(site_id=site_id)
+
+    return {
+        "site_id": site_id,
+        "questions": [
+            {
+                "id": q.get("id"),
+                "site_id": q.get("site_id"),
+                "question": q.get("question", "")
+            }
+            for q in questions
+            if q.get("id") is not None and q.get("question")
+        ]
+    }
+
+
+@router.put("/questions/{question_id}")
+def update_question(question_id: int, question_update: QuestionUpdate):
+    """Update an existing question"""
+    db = DatabaseManager()
+    existing = db.get_question_by_id(question_id)
+
+    if existing is None:
+        raise HTTPException(status_code=404, detail="Question not found")
+
+    updated = db.update_question(question_id, {"question": question_update.question})
+    if updated is None:
+        raise HTTPException(status_code=500, detail="Failed to update question")
+
+    return {
+        "id": updated.get("id"),
+        "site_id": updated.get("site_id"),
+        "question": updated.get("question", "")
+    }
 
 
 @router.get("/sites/{site_id}/route-questions")

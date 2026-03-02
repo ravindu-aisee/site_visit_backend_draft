@@ -40,6 +40,23 @@ export interface RouteOutput {
   description?: string;
 }
 
+export interface SiteQuestion {
+  id: number;
+  site_id: number;
+  question: string;
+}
+
+export interface SiteQuestionsResponse {
+  site_id: number;
+  questions: SiteQuestion[];
+}
+
+export interface GenerateQuestionsResponse extends SiteQuestionsResponse {
+  total_routes: number;
+  routes_with_descriptions: number;
+  questions_saved: number;
+}
+
 class ApiService {
   private async request<T>(
     endpoint: string,
@@ -95,6 +112,21 @@ class ApiService {
   async getRoutes(siteId?: number): Promise<RouteOutput[]> {
     const query = siteId !== undefined ? `?site_id=${siteId}` : '';
     return this.request<RouteOutput[]>(`/routes${query}`);
+  }
+
+  async getSiteQuestions(siteId: number): Promise<SiteQuestionsResponse> {
+    return this.request<SiteQuestionsResponse>(`/sites/${siteId}/questions`);
+  }
+
+  async generateSiteQuestions(siteId: number): Promise<GenerateQuestionsResponse> {
+    return this.request<GenerateQuestionsResponse>(`/sites/${siteId}/route-questions`);
+  }
+
+  async updateQuestion(questionId: number, question: string): Promise<SiteQuestion> {
+    return this.request<SiteQuestion>(`/questions/${questionId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ question }),
+    });
   }
 
   async createRoute(route: RouteInput): Promise<RouteOutput> {

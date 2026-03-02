@@ -49,3 +49,11 @@ class RouteWithId(BaseModel):
 class Question(BaseModel):
     question: str
     site_id: int
+
+class QuestionWithId(BaseModel):
+    id: int
+    question: str
+    site_id: int
+
+class QuestionUpdate(BaseModel):
+    question: str

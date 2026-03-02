@@ -2,14 +2,103 @@ import { useEffect, useState } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { PointOfInterestPage } from './pages/PointOfInterestPage'
 import { RoutesPage } from './pages/RoutesPage'
-import { apiService, type Site } from './services/api'
+import { apiService, type Site, type SiteQuestion } from './services/api'
 import './App.css'
 
 interface HomePageProps {
+  selectedSiteId: number | null
   selectedSiteName?: string
 }
 
-function HomePage({ selectedSiteName }: HomePageProps) {
+function HomePage({ selectedSiteId, selectedSiteName }: HomePageProps) {
+  const [questions, setQuestions] = useState<SiteQuestion[]>([])
+  const [questionsLoading, setQuestionsLoading] = useState(false)
+  const [generatingQuestions, setGeneratingQuestions] = useState(false)
+  const [savingQuestionId, setSavingQuestionId] = useState<number | null>(null)
+  const [editingQuestionId, setEditingQuestionId] = useState<number | null>(null)
+  const [editingQuestionText, setEditingQuestionText] = useState('')
+  const [questionsError, setQuestionsError] = useState<string | null>(null)
+
+  const loadSiteQuestions = async (siteId: number) => {
+    try {
+      setQuestionsLoading(true)
+      setQuestionsError(null)
+      const response = await apiService.getSiteQuestions(siteId)
+      setQuestions(response.questions)
+    } catch (error) {
+      console.error('Failed to load site questions:', error)
+      setQuestionsError('Failed to load questions for this site.')
+      setQuestions([])
+    } finally {
+      setQuestionsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (selectedSiteId === null) {
+      setQuestions([])
+      setQuestionsError(null)
+      setEditingQuestionId(null)
+      setEditingQuestionText('')
+      return
+    }
+
+    loadSiteQuestions(selectedSiteId)
+  }, [selectedSiteId])
+
+  const handleGenerateQuestions = async () => {
+    if (selectedSiteId === null) return
+
+    try {
+      setGeneratingQuestions(true)
+      setQuestionsError(null)
+      await apiService.generateSiteQuestions(selectedSiteId)
+      await loadSiteQuestions(selectedSiteId)
+    } catch (error) {
+      console.error('Failed to generate questions:', error)
+      setQuestionsError('Failed to generate questions. Ensure this site has routes with descriptions.')
+    } finally {
+      setGeneratingQuestions(false)
+    }
+  }
+
+  const startEditingQuestion = (question: SiteQuestion) => {
+    setEditingQuestionId(question.id)
+    setEditingQuestionText(question.question)
+  }
+
+  const cancelEditingQuestion = () => {
+    setEditingQuestionId(null)
+    setEditingQuestionText('')
+  }
+
+  const saveQuestionEdit = async () => {
+    if (editingQuestionId === null) return
+    const trimmedQuestion = editingQuestionText.trim()
+    if (trimmedQuestion.length === 0) {
+      setQuestionsError('Question cannot be empty.')
+      return
+    }
+
+    try {
+      setSavingQuestionId(editingQuestionId)
+      setQuestionsError(null)
+      const updatedQuestion = await apiService.updateQuestion(editingQuestionId, trimmedQuestion)
+
+      setQuestions((prev) =>
+        prev.map((question) =>
+          question.id === updatedQuestion.id ? updatedQuestion : question
+        )
+      )
+      cancelEditingQuestion()
+    } catch (error) {
+      console.error('Failed to update question:', error)
+      setQuestionsError('Failed to update question. Please try again.')
+    } finally {
+      setSavingQuestionId(null)
+    }
+  }
+
   return (
     <div className="aisee-page">
       <div className="aisee-container">
@@ -40,6 +129,84 @@ function HomePage({ selectedSiteName }: HomePageProps) {
               Manage Routes
             </Link>
           </div>
+        </div>
+
+        <div className="aisee-card home-questions-card">
+          <div className="home-questions-header">
+            <div>
+              <h2 className="aisee-heading-2">Site Questions</h2>
+              <p className="home-questions-subtitle">
+                Questions used for route guidance for the selected site.
+              </p>
+            </div>
+            <button
+              className="aisee-button"
+              onClick={handleGenerateQuestions}
+              disabled={selectedSiteId === null || generatingQuestions}
+            >
+              {generatingQuestions ? 'Generating...' : 'Generate Questions'}
+            </button>
+          </div>
+
+          {selectedSiteId === null && (
+            <p className="home-questions-empty">Select a site from the navbar to view questions.</p>
+          )}
+
+          {selectedSiteId !== null && questionsLoading && (
+            <p className="home-questions-empty">Loading questions...</p>
+          )}
+
+          {selectedSiteId !== null && !questionsLoading && questionsError && (
+            <p className="home-questions-error">{questionsError}</p>
+          )}
+
+          {selectedSiteId !== null && !questionsLoading && !questionsError && questions.length === 0 && (
+            <p className="home-questions-empty">No saved questions for this site yet.</p>
+          )}
+
+          {selectedSiteId !== null && !questionsLoading && questions.length > 0 && (
+            <ol className="home-questions-list">
+              {questions.map((question) => (
+                <li key={question.id} className="home-question-item">
+                  {editingQuestionId === question.id ? (
+                    <div className="home-question-edit-row">
+                      <input
+                        type="text"
+                        className="aisee-input"
+                        value={editingQuestionText}
+                        onChange={(e) => setEditingQuestionText(e.target.value)}
+                      />
+                      <button
+                        className="aisee-button"
+                        onClick={saveQuestionEdit}
+                        disabled={savingQuestionId === question.id}
+                      >
+                        {savingQuestionId === question.id ? 'Saving...' : 'Save'}
+                      </button>
+                      <button
+                        className="aisee-button aisee-button--secondary"
+                        onClick={cancelEditingQuestion}
+                        disabled={savingQuestionId === question.id}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="home-question-row">
+                      <span>{question.question}</span>
+                      <button
+                        className="aisee-button aisee-button--secondary"
+                        onClick={() => startEditingQuestion(question)}
+                        disabled={editingQuestionId !== null}
+                      >
+                        Edit
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       </div>
     </div>
@@ -125,7 +292,7 @@ function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<HomePage selectedSiteName={selectedSiteName} />} />
+          <Route path="/" element={<HomePage selectedSiteId={selectedSiteId} selectedSiteName={selectedSiteName} />} />
           <Route path="/poi" element={<PointOfInterestPage selectedSiteId={selectedSiteId} />} />
           <Route path="/poi/edit/:id" element={<PointOfInterestPage selectedSiteId={selectedSiteId} />} />
           <Route path="/routes" element={<RoutesPage selectedSiteId={selectedSiteId} />} />
