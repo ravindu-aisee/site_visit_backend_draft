@@ -141,7 +141,8 @@ class SupabaseClient:
                 
                 expanded_routes.append({
                     "route_name": route["route_name"],
-                    "stops": expanded_stops
+                    "stops": expanded_stops,
+                    "description": route.get("description", "")
                 })
             
             return expanded_routes

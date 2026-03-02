@@ -15,3 +15,4 @@ class Stop(BaseModel):
 class Route(BaseModel):
     route_name: str
     stops: List[Stop]
+    description: str = ""

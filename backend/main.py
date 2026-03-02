@@ -29,7 +29,11 @@ def populate_demo_points():
             Point(name="User Study Room", description="Room for user studies", tags=["study"], summary="User Study Room", image_url="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/11/7f/e5/ce/beautiful-botanic-gardens.jpg?w=700&h=-1&s=1")
         ]
         for point in demo_points:
-            db.add_point(point.dict())
+            # Use model_dump() if available (Pydantic v2), otherwise fall back to dict() (Pydantic v1)
+            try:
+                db.add_point(point.model_dump())
+            except AttributeError:
+                db.add_point(point.dict())
 
 @app.get("/")
 def read_root():

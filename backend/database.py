@@ -36,7 +36,12 @@ class InMemoryDatabase:
 
     # Route CRUD
     def get_routes(self):
-        return self.data["routes"]
+        routes = self.data["routes"]
+        # Ensure all routes have a description field
+        for route in routes:
+            if "description" not in route:
+                route["description"] = ""
+        return routes
 
     def add_route(self, route):
         self.data["routes"].append(route)
