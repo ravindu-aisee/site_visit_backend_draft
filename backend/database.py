@@ -1,7 +1,7 @@
 import json
 from typing import Dict, Any
 
-DATABASE_FILE = "backend/database.json"
+DATABASE_FILE = "database.json"
 
 class InMemoryDatabase:
     def __init__(self):
