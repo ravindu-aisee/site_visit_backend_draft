@@ -1,8 +1,8 @@
-from fastapi import APIRouter, HTTPException, BackgroundTasks
-from models import Route, RouteWithId, RouteDescriptionUpdate
+from fastapi import APIRouter, HTTPException, BackgroundTasks, Query
+from models import Route, RouteWithId
 from database_manager import DatabaseManager
 from llm_utils import get_route_description
-from typing import List
+from typing import List, Optional
 import threading
 
 router = APIRouter()
@@ -34,23 +34,21 @@ def generate_and_update_description(route_data: dict, db: DatabaseManager, route
         print(f"Error generating route description: {e}")
 
 @router.get("/routes", response_model=List[RouteWithId])
-def get_routes():
+def get_routes(site_id: Optional[int] = Query(None, description="Filter routes by site ID")):
     db = DatabaseManager()
-    return db.get_routes()
+    return db.get_routes(site_id)
 
-@router.post("/routes", response_model=Route)
+@router.post("/routes", response_model=RouteWithId)
 def add_route(route: Route, background_tasks: BackgroundTasks):
     db = DatabaseManager()
-    # Use model_dump() if available (Pydantic v2), otherwise fall back to dict() (Pydantic v1)
-    try:
-        route_dict = route.model_dump()
-    except AttributeError:
-        route_dict = route.dict()
+    route_dict = route.model_dump()
     
-    # Add the route first with empty description
-    db.add_route(route_dict)
+    # Add the route first
+    result = db.add_route(route_dict)
+    if result is None:
+        raise HTTPException(status_code=500, detail="Failed to create route")
     
-    # Get the index of the newly added route
+    # Get the index of the newly added route for background task
     routes = db.get_routes()
     route_index = len(routes) - 1
     
@@ -62,22 +60,19 @@ def add_route(route: Route, background_tasks: BackgroundTasks):
         route_index
     )
     
-    return route
+    return result
 
-@router.put("/routes/{idx}", response_model=Route)
+@router.put("/routes/{idx}", response_model=RouteWithId)
 def update_route(idx: int, route: Route, background_tasks: BackgroundTasks):
     db = DatabaseManager()
     routes = db.get_routes()
     if idx < 0 or idx >= len(routes):
         raise HTTPException(status_code=404, detail="Route not found")
     
-    # Use model_dump() if available (Pydantic v2), otherwise fall back to dict() (Pydantic v1)
-    try:
-        route_dict = route.model_dump()
-    except AttributeError:
-        route_dict = route.dict()
-    
-    db.update_route(idx, route_dict)
+    route_dict = route.model_dump()
+    result = db.update_route(idx, route_dict)
+    if result is None:
+        raise HTTPException(status_code=500, detail="Failed to update route")
     
     # Add background task to regenerate description if stops changed
     background_tasks.add_task(
@@ -87,7 +82,7 @@ def update_route(idx: int, route: Route, background_tasks: BackgroundTasks):
         idx
     )
     
-    return route
+    return result
 
 @router.delete("/routes/{idx}")
 def delete_route(idx: int):

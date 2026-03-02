@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 from database import InMemoryDatabase
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 # Load environment variables
 load_dotenv()
@@ -44,14 +44,68 @@ class SupabaseClient:
             print(f"⚠️ Failed to connect to Supabase: {e}")
             self.connected = False
 
-    def get_points(self) -> List[Dict[str, Any]]:
+    def get_sites(self) -> List[Dict[str, Any]]:
         if not self.connected:
             return []
         
         try:
-            response = self.client.table('points').select('*').execute()
+            response = self.client.table('sites').select('*').execute()
+            return response.data
+        except Exception as e:
+            print(f"Error getting sites: {e}")
+            return []
+
+    def add_site(self, site_data: Dict[str, Any]):
+        if not self.connected:
+            return
+        
+        try:
+            response = self.client.table('sites').insert(site_data).execute()
+            return response.data[0] if response.data else None
+        except Exception as e:
+            print(f"Error adding site: {e}")
+
+    def update_site(self, site_id: int, site_data: Dict[str, Any]):
+        if not self.connected:
+            return
+        
+        try:
+            response = self.client.table('sites').update(site_data).eq('id', site_id).execute()
+            return response.data[0] if response.data else None
+        except Exception as e:
+            print(f"Error updating site: {e}")
+
+    def delete_site(self, site_id: int):
+        if not self.connected:
+            return
+        
+        try:
+            response = self.client.table('sites').delete().eq('id', site_id).execute()
+            return response.data
+        except Exception as e:
+            print(f"Error deleting site: {e}")
+
+    def get_points(self, site_id: Optional[int] = None) -> List[Dict[str, Any]]:
+        if not self.connected:
+            return []
+        
+        try:
+            query = self.client.table('points').select('*')
+            # Only filter by site_id if the column exists in the database
+            if site_id is not None:
+                try:
+                    query = query.eq('site_id', site_id)
+                except Exception as e:
+                    # If site_id column doesn't exist, ignore filtering
+                    if 'does not exist' in str(e):
+                        pass
+                    else:
+                        raise
+            response = query.execute()
             return [
                 {
+                    "id": point["id"],
+                    "site_id": point.get("site_id", 1),  # Default to site 1 for backward compatibility
                     "name": point["name"],
                     "description": point["description"],
                     "tags": point["tags"] or [],
@@ -101,16 +155,29 @@ class SupabaseClient:
         except Exception as e:
             print(f"Error deleting point: {e}")
 
-    def get_routes(self) -> List[Dict[str, Any]]:
+    def get_routes(self, site_id: Optional[int] = None) -> List[Dict[str, Any]]:
         if not self.connected:
             return []
         
         try:
             # Get routes with their stops
-            routes_response = self.client.table('routes').select('*').execute()
+            query = self.client.table('routes').select('*')
+            # Only filter by site_id if the column exists in the database
+            if site_id is not None:
+                try:
+                    query = query.eq('site_id', site_id)
+                except Exception as e:
+                    # If site_id column doesn't exist, ignore filtering
+                    if 'does not exist' in str(e):
+                        pass
+                    else:
+                        raise
+            routes_response = query.execute()
             
             # Get all points for expanding point IDs
-            points_response = self.client.table('points').select('*').execute()
+            points_query = self.client.table('points').select('*')
+            # Don't filter points by site_id for route expansion since we might need points from any site
+            points_response = points_query.execute()
             points_by_id = {point['id']: point for point in points_response.data}
             
             expanded_routes = []
@@ -126,6 +193,7 @@ class SupabaseClient:
                             point_data = points_by_id[point_id]
                             expanded_stop = {
                                 "point": {
+                                    "site_id": point_data.get("site_id", 1),  # Default to site 1 for backward compatibility
                                     "name": point_data["name"],
                                     "description": point_data["description"],
                                     "tags": point_data["tags"] or [],
@@ -141,6 +209,7 @@ class SupabaseClient:
                 
                 expanded_routes.append({
                     "id": route["id"],
+                    "site_id": route.get("site_id", 1),  # Default to site 1 for backward compatibility
                     "route_name": route["route_name"],
                     "stops": expanded_stops,
                     "description": route.get("description", "")
@@ -259,6 +328,7 @@ class SupabaseClient:
                         point_data = points_by_id[point_id]
                         expanded_stop = {
                             "point": {
+                                "site_id": point_data.get("site_id", 1),  # Default to site 1 for backward compatibility
                                 "name": point_data["name"],
                                 "description": point_data["description"],
                                 "tags": point_data["tags"] or [],
@@ -274,6 +344,7 @@ class SupabaseClient:
             
             return {
                 "id": route["id"],
+                "site_id": route.get("site_id", 1),  # Default to site 1 for backward compatibility
                 "route_name": route["route_name"],
                 "stops": expanded_stops,
                 "description": route.get("description", "")
@@ -296,10 +367,40 @@ class DatabaseManager:
             print("⚠️ Falling back to local JSON database")
             self.fallback_db = InMemoryDatabase()
 
-    def get_points(self) -> List[Dict[str, Any]]:
+    def get_sites(self) -> List[Dict[str, Any]]:
         if self.use_supabase:
-            return self.supabase_client.get_points()
+            return self.supabase_client.get_sites()
         else:
+            # Fallback - return default Innovation 4 site
+            return [{"id": 1, "name": "Innovation 4", "description": "Default site", "location": ""}]
+
+    def add_site(self, site_data: Dict[str, Any]):
+        if self.use_supabase:
+            return self.supabase_client.add_site(site_data)
+        else:
+            # Sites are not supported in fallback mode
+            print("⚠️ Sites management is not supported in JSON mode")
+            return None
+
+    def update_site(self, site_id: int, site_data: Dict[str, Any]):
+        if self.use_supabase:
+            return self.supabase_client.update_site(site_id, site_data)
+        else:
+            print("⚠️ Sites management is not supported in JSON mode")
+            return None
+
+    def delete_site(self, site_id: int):
+        if self.use_supabase:
+            return self.supabase_client.delete_site(site_id)
+        else:
+            print("⚠️ Sites management is not supported in JSON mode")
+            return None
+
+    def get_points(self, site_id: Optional[int] = None) -> List[Dict[str, Any]]:
+        if self.use_supabase:
+            return self.supabase_client.get_points(site_id)
+        else:
+            # In fallback mode, ignore site filtering and return all points
             return self.fallback_db.get_points()
 
     def add_point(self, point_data: Dict[str, Any]):
@@ -320,10 +421,11 @@ class DatabaseManager:
         else:
             return self.fallback_db.delete_point(idx)
 
-    def get_routes(self) -> List[Dict[str, Any]]:
+    def get_routes(self, site_id: Optional[int] = None) -> List[Dict[str, Any]]:
         if self.use_supabase:
-            return self.supabase_client.get_routes()
+            return self.supabase_client.get_routes(site_id)
         else:
+            # In fallback mode, ignore site filtering and return all routes
             return self.fallback_db.get_routes()
 
     def add_route(self, route_data: Dict[str, Any]):
