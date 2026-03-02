@@ -4,6 +4,8 @@ from database_manager import DatabaseManager
 from llm_utils import get_route_description, generate_route_questions
 from typing import List, Optional
 import threading
+import httpx
+import base64
 
 router = APIRouter()
 
@@ -226,3 +228,59 @@ def generate_questions_for_site(site_id: int):
     except Exception as e:
         print(f"Error generating route questions: {e}")
         raise HTTPException(status_code=500, detail="Failed to generate route questions")
+
+
+@router.get("/sites/{site_id}/route-questions-audio")
+async def get_audio_questions_for_site(site_id: int):
+    """Generate 5 audio files of questions for each route in the site"""
+    db = DatabaseManager()
+    
+    # Get existing questions for the site
+    questions = db.get_questions(site_id=site_id)
+    
+    if not questions:
+        raise HTTPException(status_code=404, detail="No questions found for this site. Please generate questions first using /sites/{site_id}/route-questions")
+    
+    # Limit to 5 questions
+    questions_to_convert = questions[:5]
+    audio_files = []
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            for i, question in enumerate(questions_to_convert, 1):
+                question_text = question.get("question", "")
+                if not question_text:
+                    continue
+                
+                # Call the TTS API
+                tts_payload = {
+                    "text": question_text,
+                    "speaking_rate": 1.0
+                }
+                
+                response = await client.post(
+                    "http://dev-api.aisee.ai/text-to-speech",
+                    json=tts_payload,
+                    headers={"Content-Type": "application/json"}
+                )
+                
+                if response.status_code == 200:
+                    audio_data = response.json()
+                    audio_files.append({
+                        "question_id": question.get("id"),
+                        "question_text": question_text,
+                        "audio_file": f"question_{i}_audio",
+                        "audio_data": audio_data
+                    })
+                else:
+                    print(f"TTS API error for question {i}: {response.status_code}")
+    
+        return {
+            "site_id": site_id,
+            "total_questions": len(questions_to_convert),
+            "audio_files": audio_files
+        }
+        
+    except Exception as e:
+        print(f"Error generating audio for questions: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate audio for questions")
