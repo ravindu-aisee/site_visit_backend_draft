@@ -140,6 +140,7 @@ class SupabaseClient:
                         expanded_stops.append(stop)
                 
                 expanded_routes.append({
+                    "id": route["id"],
                     "route_name": route["route_name"],
                     "stops": expanded_stops,
                     "description": route.get("description", "")
@@ -220,6 +221,68 @@ class SupabaseClient:
         except Exception as e:
             print(f"Error deleting route: {e}")
 
+    def update_route_description_by_id(self, route_id: int, description: str):
+        if not self.connected:
+            return None
+        
+        try:
+            response = self.client.table('routes').update({"description": description}).eq('id', route_id).execute()
+            return response.data[0] if response.data else None
+        except Exception as e:
+            print(f"Error updating route description: {e}")
+            return None
+
+    def get_route_by_id(self, route_id: int):
+        if not self.connected:
+            return None
+        
+        try:
+            # Get the specific route
+            route_response = self.client.table('routes').select('*').eq('id', route_id).execute()
+            if not route_response.data:
+                return None
+            
+            route = route_response.data[0]
+            
+            # Get all points for expanding point IDs
+            points_response = self.client.table('points').select('*').execute()
+            points_by_id = {point['id']: point for point in points_response.data}
+            
+            stops = route["stops"] or []
+            expanded_stops = []
+            
+            for stop in stops:
+                if 'point_id' in stop:
+                    # New format with point_id
+                    point_id = stop['point_id']
+                    if point_id in points_by_id:
+                        point_data = points_by_id[point_id]
+                        expanded_stop = {
+                            "point": {
+                                "name": point_data["name"],
+                                "description": point_data["description"],
+                                "tags": point_data["tags"] or [],
+                                "summary": point_data["summary"],
+                                "image_url": point_data["image_url"]
+                            },
+                            "priority": stop.get("priority", "medium")
+                        }
+                        expanded_stops.append(expanded_stop)
+                else:
+                    # Old format (for backward compatibility)
+                    expanded_stops.append(stop)
+            
+            return {
+                "id": route["id"],
+                "route_name": route["route_name"],
+                "stops": expanded_stops,
+                "description": route.get("description", "")
+            }
+            
+        except Exception as e:
+            print(f"Error getting route by ID: {e}")
+            return None
+
 class DatabaseManager:
     def __init__(self):
         # Try Supabase client first
@@ -280,6 +343,18 @@ class DatabaseManager:
             return self.supabase_client.delete_route(idx)
         else:
             return self.fallback_db.delete_route(idx)
+
+    def update_route_description_by_id(self, route_id: int, description: str):
+        if self.use_supabase:
+            return self.supabase_client.update_route_description_by_id(route_id, description)
+        else:
+            return self.fallback_db.update_route_description_by_id(route_id, description)
+
+    def get_route_by_id(self, route_id: int):
+        if self.use_supabase:
+            return self.supabase_client.get_route_by_id(route_id)
+        else:
+            return self.fallback_db.get_route_by_id(route_id)
 
 # Create alias for backward compatibility
 SupabaseDatabase = DatabaseManager

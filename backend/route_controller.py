@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, BackgroundTasks
-from models import Route
+from models import Route, RouteWithId, RouteDescriptionUpdate
 from database_manager import DatabaseManager
 from llm_utils import get_route_description
 from typing import List
@@ -33,7 +33,7 @@ def generate_and_update_description(route_data: dict, db: DatabaseManager, route
     except Exception as e:
         print(f"Error generating route description: {e}")
 
-@router.get("/routes", response_model=List[Route])
+@router.get("/routes", response_model=List[RouteWithId])
 def get_routes():
     db = DatabaseManager()
     return db.get_routes()
@@ -97,3 +97,45 @@ def delete_route(idx: int):
         raise HTTPException(status_code=404, detail="Route not found")
     db.delete_route(idx)
     return {"message": "Route deleted"}
+
+@router.post("/routes/{route_id}/regenerate-description")
+def regenerate_route_description(route_id: int):
+    """Regenerate the description of a specific route by its ID using LLM"""
+    db = DatabaseManager()
+    
+    # Get the route by ID to extract POI data
+    route = db.get_route_by_id(route_id)
+    
+    if route is None:
+        raise HTTPException(status_code=404, detail="Route not found")
+    
+    # Extract point data for description generation
+    points_data = []
+    for stop in route.get('stops', []):
+        if 'point' in stop:
+            point = stop['point']
+            points_data.append({
+                'name': point.get('name', ''),
+                'description': point.get('description', ''),
+                'summary': point.get('summary', '')
+            })
+    
+    # Generate new description using LLM
+    try:
+        new_description = get_route_description(points_data)
+        
+        # Update the route description
+        updated_route = db.update_route_description_by_id(route_id, new_description)
+        
+        if updated_route is None:
+            raise HTTPException(status_code=500, detail="Failed to update route description")
+        
+        return {
+            "message": "Route description regenerated successfully", 
+            "route_id": route_id, 
+            "description": new_description
+        }
+        
+    except Exception as e:
+        print(f"Error regenerating route description: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate route description")
