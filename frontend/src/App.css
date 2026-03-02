@@ -21,3 +21,27 @@ main {
   margin-left: auto;
   margin-right: auto;
 }
+
+.home-selected-site {
+  margin-top: calc(var(--aisee-spacing-lg) * -1);
+  font-size: 0.9rem;
+  color: var(--aisee-text-muted);
+}
+
+.aisee-site-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aisee-site-picker-label {
+  font-size: 0.875rem;
+  color: var(--aisee-text-secondary);
+}
+
+.aisee-nav-select {
+  min-width: 180px;
+  width: auto;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}

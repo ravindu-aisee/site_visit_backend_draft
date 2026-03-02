@@ -4,9 +4,11 @@ import { Modal } from '../components/Modal';
 import { RouteForm } from '../components/RouteForm';
 
 interface RouteForForm {
+  site_id: number;
   route_name: string;
   stops: Array<{
     point: {
+      site_id?: number;
       name: string;
       description: string;
       tags: string[];
@@ -17,7 +19,11 @@ interface RouteForForm {
   }>;
 }
 
-export const RoutesPage: React.FC = () => {
+interface RoutesPageProps {
+  selectedSiteId: number | null;
+}
+
+export const RoutesPage: React.FC<RoutesPageProps> = ({ selectedSiteId }) => {
   const [routes, setRoutes] = useState<RouteOutput[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -32,7 +38,12 @@ export const RoutesPage: React.FC = () => {
     try {
       setIsLoading(true);
       const routesData = await apiService.getRoutes();
-      setRoutes(routesData);
+      setRoutes(
+        routesData.map((route) => ({
+          ...route,
+          site_id: route.site_id ?? 1
+        }))
+      );
     } catch (error) {
       console.error('Failed to load routes:', error);
     } finally {
@@ -41,11 +52,20 @@ export const RoutesPage: React.FC = () => {
   };
 
   const handleCreateRoute = async (route: RouteForForm) => {
+    if (selectedSiteId === null) {
+      alert('Please select a site first.');
+      return;
+    }
+
     try {
       await apiService.createRoute({
+        site_id: selectedSiteId,
         route_name: route.route_name,
-        stops: route.stops.map(stop => ({
-          point: stop.point,
+        stops: route.stops.map((stop) => ({
+          point: {
+            ...stop.point,
+            site_id: stop.point.site_id ?? selectedSiteId
+          },
           priority: stop.priority
         }))
       });
@@ -59,12 +79,16 @@ export const RoutesPage: React.FC = () => {
 
   const handleEditRoute = async (route: RouteForForm) => {
     if (!editingRoute) return;
-    
+
     try {
       await apiService.updateRoute(editingRoute.index, {
+        site_id: editingRoute.route.site_id,
         route_name: route.route_name,
-        stops: route.stops.map(stop => ({
-          point: stop.point,
+        stops: route.stops.map((stop) => ({
+          point: {
+            ...stop.point,
+            site_id: stop.point.site_id ?? editingRoute.route.site_id
+          },
           priority: stop.priority
         }))
       });
@@ -93,8 +117,15 @@ export const RoutesPage: React.FC = () => {
   const openEditModal = (route: RouteOutput, index: number) => {
     setEditingRoute({
       route: {
+        site_id: route.site_id ?? selectedSiteId ?? 1,
         route_name: route.route_name,
-        stops: route.stops
+        stops: route.stops.map((stop) => ({
+          ...stop,
+          point: {
+            ...stop.point,
+            site_id: stop.point.site_id ?? route.site_id ?? selectedSiteId ?? 1
+          }
+        }))
       },
       index
     });
@@ -106,7 +137,7 @@ export const RoutesPage: React.FC = () => {
   };
 
   const toggleRouteExpansion = (index: number) => {
-    setExpandedRoutes(prev => {
+    setExpandedRoutes((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(index)) {
         newSet.delete(index);
@@ -126,6 +157,12 @@ export const RoutesPage: React.FC = () => {
     }
   };
 
+  const filteredRoutes = selectedSiteId === null
+    ? []
+    : routes
+        .map((route, index) => ({ route, index }))
+        .filter(({ route }) => (route.site_id ?? 1) === selectedSiteId);
+
   if (isLoading) {
     return (
       <div className="aisee-page">
@@ -138,12 +175,25 @@ export const RoutesPage: React.FC = () => {
     );
   }
 
+  if (selectedSiteId === null) {
+    return (
+      <div className="aisee-page">
+        <div className="aisee-container">
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <h1 className="aisee-heading-1">Routes</h1>
+            <p>Select a site from the navigation bar to view routes.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="aisee-page">
       <div className="aisee-container">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--aisee-spacing-xl)' }}>
           <h1 className="aisee-heading-1">Routes</h1>
-          <button 
+          <button
             className="aisee-button"
             onClick={() => setIsModalOpen(true)}
           >
@@ -151,13 +201,13 @@ export const RoutesPage: React.FC = () => {
           </button>
         </div>
 
-        {routes.length === 0 ? (
+        {filteredRoutes.length === 0 ? (
           <div className="aisee-card" style={{ textAlign: 'center', padding: '3rem' }}>
             <h2 style={{ marginBottom: '1rem', color: 'var(--aisee-text-muted)' }}>No routes found</h2>
             <p style={{ marginBottom: '2rem', color: 'var(--aisee-text-muted)' }}>
-              Get started by creating your first route
+              This site has no routes yet
             </p>
-            <button 
+            <button
               className="aisee-button"
               onClick={() => setIsModalOpen(true)}
             >
@@ -166,8 +216,8 @@ export const RoutesPage: React.FC = () => {
           </div>
         ) : (
           <div style={{ display: 'grid', gap: 'var(--aisee-spacing-lg)' }}>
-            {routes.map((route, index) => (
-              <div key={index} className="aisee-card">
+            {filteredRoutes.map(({ route, index }) => (
+              <div key={`${route.id}-${index}`} className="aisee-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: expandedRoutes.has(index) ? 'var(--aisee-spacing-md)' : 'var(--aisee-spacing-sm)' }}>
                   <div style={{ flex: 1 }}>
                     <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', fontWeight: '500', color: 'var(--aisee-text-primary)' }}>
@@ -197,7 +247,7 @@ export const RoutesPage: React.FC = () => {
                   <div style={{ marginBottom: 'var(--aisee-spacing-sm)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--aisee-spacing-sm)' }}>
                       {route.stops.map((stop, stopIndex) => (
-                        <div 
+                        <div
                           key={stopIndex}
                           style={{
                             display: 'flex',
@@ -208,7 +258,7 @@ export const RoutesPage: React.FC = () => {
                             border: '1px solid var(--aisee-border-light)'
                           }}
                         >
-                          <div 
+                          <div
                             style={{
                               minWidth: '24px',
                               height: '24px',
@@ -228,7 +278,7 @@ export const RoutesPage: React.FC = () => {
                           <div style={{ flex: 1 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                               <span style={{ fontWeight: '500' }}>{stop.point.name}</span>
-                              <span 
+                              <span
                                 style={{
                                   padding: '0.125rem 0.5rem',
                                   fontSize: '0.75rem',
@@ -242,17 +292,17 @@ export const RoutesPage: React.FC = () => {
                               </span>
                             </div>
                             {stop.point.description && (
-                              <p style={{ 
-                                margin: '0.25rem 0 0 0', 
+                              <p style={{
+                                margin: '0.25rem 0 0 0',
                                 fontSize: '0.875rem',
-                                color: 'var(--aisee-text-muted)' 
+                                color: 'var(--aisee-text-muted)'
                               }}>
                                 {stop.point.description}
                               </p>
                             )}
                             {stop.point.tags.length > 0 && (
                               <div style={{ display: 'flex', gap: '0.25rem', marginTop: '0.25rem' }}>
-                                {stop.point.tags.map(tag => (
+                                {stop.point.tags.map((tag) => (
                                   <span key={tag} className="tag">
                                     {tag}
                                   </span>
@@ -302,6 +352,7 @@ export const RoutesPage: React.FC = () => {
           size="large"
         >
           <RouteForm
+            selectedSiteId={selectedSiteId}
             onSave={handleCreateRoute}
             onCancel={closeModal}
           />
@@ -315,6 +366,7 @@ export const RoutesPage: React.FC = () => {
         >
           {editingRoute && (
             <RouteForm
+              selectedSiteId={editingRoute.route.site_id}
               initialRoute={editingRoute.route}
               onSave={handleEditRoute}
               onCancel={closeModal}

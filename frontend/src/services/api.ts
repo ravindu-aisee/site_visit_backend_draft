@@ -1,6 +1,14 @@
 const API_BASE_URL = 'http://localhost:8000';
 
+export interface Site {
+  id: number;
+  name: string;
+  description: string;
+  location: string;
+}
+
 export interface Point {
+  site_id?: number;
   name: string;
   description: string;
   tags: string[];
@@ -18,13 +26,18 @@ export interface Stop {
 }
 
 export interface RouteInput {
+  site_id: number;
   route_name: string;
   stops: Stop[];
+  description?: string;
 }
 
 export interface RouteOutput {
+  id: number;
+  site_id?: number;
   route_name: string;
   stops: Stop[];
+  description?: string;
 }
 
 class ApiService {
@@ -49,8 +62,13 @@ class ApiService {
   }
 
   // Points API methods
-  async getPoints(): Promise<Point[]> {
-    return this.request<Point[]>('/points');
+  async getSites(): Promise<Site[]> {
+    return this.request<Site[]>('/sites');
+  }
+
+  async getPoints(siteId?: number): Promise<Point[]> {
+    const query = siteId !== undefined ? `?site_id=${siteId}` : '';
+    return this.request<Point[]>(`/points${query}`);
   }
 
   async createPoint(point: Point): Promise<Point> {
@@ -74,8 +92,9 @@ class ApiService {
   }
 
   // Routes API methods
-  async getRoutes(): Promise<RouteOutput[]> {
-    return this.request<RouteOutput[]>('/routes');
+  async getRoutes(siteId?: number): Promise<RouteOutput[]> {
+    const query = siteId !== undefined ? `?site_id=${siteId}` : '';
+    return this.request<RouteOutput[]>(`/routes${query}`);
   }
 
   async createRoute(route: RouteInput): Promise<RouteOutput> {

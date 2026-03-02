@@ -7,22 +7,26 @@ interface RoutePoint {
 }
 
 interface Route {
+  site_id: number;
   route_name: string;
   stops: RoutePoint[];
 }
 
 interface RouteFormProps {
+  selectedSiteId: number;
   initialRoute?: Route;
-  onSave: (route: Route) => void;
+  onSave: (route: Route) => Promise<void> | void;
   onCancel: () => void;
 }
 
 export const RouteForm: React.FC<RouteFormProps> = ({
+  selectedSiteId,
   initialRoute,
   onSave,
   onCancel
 }) => {
   const [route, setRoute] = useState<Route>({
+    site_id: selectedSiteId,
     route_name: '',
     stops: []
   });
@@ -38,13 +42,29 @@ export const RouteForm: React.FC<RouteFormProps> = ({
   }, [initialRoute]);
 
   useEffect(() => {
+    if (!initialRoute) {
+      setRoute((prev) => ({
+        ...prev,
+        site_id: selectedSiteId
+      }));
+    }
+  }, [initialRoute, selectedSiteId]);
+
+  useEffect(() => {
     loadAvailablePoints();
-  }, []);
+  }, [selectedSiteId]);
 
   const loadAvailablePoints = async () => {
     try {
       const points = await apiService.getPoints();
-      setAvailablePoints(points);
+      setAvailablePoints(
+        points
+          .filter((point) => (point.site_id ?? 1) === selectedSiteId)
+          .map((point) => ({
+            ...point,
+            site_id: point.site_id ?? selectedSiteId
+          }))
+      );
     } catch (error) {
       console.error('Failed to load points:', error);
     }
@@ -110,7 +130,10 @@ export const RouteForm: React.FC<RouteFormProps> = ({
     
     setIsLoading(true);
     try {
-      onSave(route);
+      await onSave({
+        ...route,
+        site_id: route.site_id ?? selectedSiteId
+      });
     } catch (error) {
       console.error('Failed to save route:', error);
     } finally {

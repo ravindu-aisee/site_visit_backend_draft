@@ -4,7 +4,11 @@ import { POIForm } from '../components/POIForm';
 import { apiService } from '../services/api';
 import type { Point, PointWithIndex } from '../services/api';
 
-export function PointOfInterestPage() {
+interface PointOfInterestPageProps {
+  selectedSiteId: number | null;
+}
+
+export function PointOfInterestPage({ selectedSiteId }: PointOfInterestPageProps) {
   const [points, setPoints] = useState<PointWithIndex[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +26,7 @@ export function PointOfInterestPage() {
       const data = await apiService.getPoints();
       const pointsWithIndex: PointWithIndex[] = data.map((point, index) => ({
         ...point,
+        site_id: point.site_id ?? 1,
         index
       }));
       setPoints(pointsWithIndex);
@@ -35,9 +40,17 @@ export function PointOfInterestPage() {
   };
 
   const handleCreatePoint = async (pointData: Point) => {
+    if (selectedSiteId === null) {
+      alert('Please select a site first.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
-      await apiService.createPoint(pointData);
+      await apiService.createPoint({
+        ...pointData,
+        site_id: selectedSiteId
+      });
       setIsModalOpen(false);
       setEditingPoint(undefined);
       await loadPoints();
@@ -54,7 +67,10 @@ export function PointOfInterestPage() {
     
     try {
       setIsSubmitting(true);
-      await apiService.updatePoint(editingPoint.index, pointData);
+      await apiService.updatePoint(editingPoint.index, {
+        ...pointData,
+        site_id: editingPoint.site_id ?? selectedSiteId ?? 1
+      });
       setIsModalOpen(false);
       setEditingPoint(undefined);
       await loadPoints();
@@ -96,6 +112,9 @@ export function PointOfInterestPage() {
   };
 
   const handleFormSubmit = editingPoint ? handleUpdatePoint : handleCreatePoint;
+  const filteredPoints = selectedSiteId === null
+    ? []
+    : points.filter((point) => (point.site_id ?? 1) === selectedSiteId);
 
   if (loading) {
     return (
@@ -127,6 +146,20 @@ export function PointOfInterestPage() {
     );
   }
 
+  if (selectedSiteId === null) {
+    return (
+      <div className="aisee-page">
+        <div className="aisee-container">
+          <h1 className="aisee-heading-1">Points of interest</h1>
+          <div className="empty-state">
+            <h3>No Site Selected</h3>
+            <p>Select a site from the navigation bar to view points of interest.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="aisee-page">
       <div className="aisee-container">
@@ -137,17 +170,17 @@ export function PointOfInterestPage() {
           </button>
         </div>
 
-        {points.length === 0 ? (
+        {filteredPoints.length === 0 ? (
           <div className="empty-state">
             <h3>No Points</h3>
-            <p>Get started by creating your first point of interest.</p>
+            <p>This site has no points of interest yet.</p>
             <button className="aisee-button" onClick={openCreateModal}>
               Create Your First Point of Interest
             </button>
           </div>
         ) : (
           <div className="poi-cards-grid">
-            {points.map((point) => (
+            {filteredPoints.map((point) => (
               <div key={point.index} className="poi-card">
                 {point.image_url && (
                   <div className="poi-card-image">

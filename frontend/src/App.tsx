@@ -1,15 +1,24 @@
+import { useEffect, useState } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { PointOfInterestPage } from './pages/PointOfInterestPage'
 import { RoutesPage } from './pages/RoutesPage'
+import { apiService, type Site } from './services/api'
 import './App.css'
 
-function HomePage() {
+interface HomePageProps {
+  selectedSiteName?: string
+}
+
+function HomePage({ selectedSiteName }: HomePageProps) {
   return (
     <div className="aisee-page">
       <div className="aisee-container">
         <div className="home-hero">
           <h1 className="aisee-heading-1">Route Planner</h1>
           <p>Create and manage your travel routes with custom points of interest. Plan your journeys efficiently and discover new places along the way.</p>
+          {selectedSiteName && (
+            <p className="home-selected-site">Current site: {selectedSiteName}</p>
+          )}
         </div>
         
         <div className="aisee-grid aisee-grid--two">
@@ -38,11 +47,36 @@ function HomePage() {
 }
 
 function App() {
-  const location = useLocation();
+  const location = useLocation()
+  const [sites, setSites] = useState<Site[]>([])
+  const [selectedSiteId, setSelectedSiteId] = useState<number | null>(null)
+
+  useEffect(() => {
+    const loadSites = async () => {
+      try {
+        const siteData = await apiService.getSites()
+        setSites(siteData)
+        if (siteData.length > 0) {
+          setSelectedSiteId((current) => {
+            if (current !== null && siteData.some((site) => site.id === current)) {
+              return current
+            }
+            return siteData[0].id
+          })
+        }
+      } catch (error) {
+        console.error('Failed to load sites:', error)
+      }
+    }
+
+    loadSites()
+  }, [])
 
   const isActiveLink = (path: string) => {
-    return location.pathname === path ? 'aisee-nav-link active' : 'aisee-nav-link';
-  };
+    return location.pathname === path ? 'aisee-nav-link active' : 'aisee-nav-link'
+  }
+
+  const selectedSiteName = sites.find((site) => site.id === selectedSiteId)?.name
 
   return (
     <>
@@ -53,6 +87,28 @@ function App() {
               Route Planner
             </Link>
             <div className="aisee-nav-links">
+              <div className="aisee-site-picker">
+                <label htmlFor="site-select" className="aisee-site-picker-label">
+                  Site
+                </label>
+                <select
+                  id="site-select"
+                  className="aisee-input aisee-nav-select"
+                  value={selectedSiteId ?? ''}
+                  onChange={(e) => setSelectedSiteId(Number(e.target.value))}
+                  disabled={sites.length === 0}
+                >
+                  {sites.length === 0 ? (
+                    <option value="">No sites</option>
+                  ) : (
+                    sites.map((site) => (
+                      <option key={site.id} value={site.id}>
+                        {site.name}
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
               <Link to="/" className={isActiveLink('/')}>
                 Home
               </Link>
@@ -69,11 +125,11 @@ function App() {
 
       <main>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/poi" element={<PointOfInterestPage />} />
-          <Route path="/poi/edit/:id" element={<PointOfInterestPage />} />
-          <Route path="/routes" element={<RoutesPage />} />
-          <Route path="/routes/edit/:id" element={<RoutesPage />} />
+          <Route path="/" element={<HomePage selectedSiteName={selectedSiteName} />} />
+          <Route path="/poi" element={<PointOfInterestPage selectedSiteId={selectedSiteId} />} />
+          <Route path="/poi/edit/:id" element={<PointOfInterestPage selectedSiteId={selectedSiteId} />} />
+          <Route path="/routes" element={<RoutesPage selectedSiteId={selectedSiteId} />} />
+          <Route path="/routes/edit/:id" element={<RoutesPage selectedSiteId={selectedSiteId} />} />
         </Routes>
       </main>
     </>
