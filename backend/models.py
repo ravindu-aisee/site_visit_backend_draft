@@ -45,3 +45,7 @@ class RouteWithId(BaseModel):
     route_name: str
     stops: List[Stop]
     description: str = ""
+
+class Question(BaseModel):
+    question: str
+    site_id: int

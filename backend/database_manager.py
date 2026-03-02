@@ -354,6 +354,75 @@ class SupabaseClient:
             print(f"Error getting route by ID: {e}")
             return None
 
+    def get_questions(self, site_id: Optional[int] = None) -> List[Dict[str, Any]]:
+        if not self.connected:
+            return []
+        
+        try:
+            query = self.client.table('questions').select('*')
+            if site_id is not None:
+                query = query.eq('site_id', site_id)
+            response = query.execute()
+            return response.data
+        except Exception as e:
+            print(f"Error getting questions: {e}")
+            return []
+
+    def add_question(self, question_data: Dict[str, Any]):
+        if not self.connected:
+            return None
+        
+        try:
+            response = self.client.table('questions').insert(question_data).execute()
+            return response.data[0] if response.data else None
+        except Exception as e:
+            print(f"Error adding question: {e}")
+            return None
+
+    def update_question(self, question_id: int, question_data: Dict[str, Any]):
+        if not self.connected:
+            return None
+        
+        try:
+            response = self.client.table('questions').update(question_data).eq('id', question_id).execute()
+            return response.data[0] if response.data else None
+        except Exception as e:
+            print(f"Error updating question: {e}")
+            return None
+
+    def delete_question(self, question_id: int):
+        if not self.connected:
+            return None
+        
+        try:
+            response = self.client.table('questions').delete().eq('id', question_id).execute()
+            return response.data
+        except Exception as e:
+            print(f"Error deleting question: {e}")
+            return None
+
+    def delete_questions_by_site(self, site_id: int):
+        if not self.connected:
+            return None
+        
+        try:
+            response = self.client.table('questions').delete().eq('site_id', site_id).execute()
+            return response.data
+        except Exception as e:
+            print(f"Error deleting questions by site: {e}")
+            return None
+
+    def get_question_by_id(self, question_id: int):
+        if not self.connected:
+            return None
+        
+        try:
+            response = self.client.table('questions').select('*').eq('id', question_id).execute()
+            return response.data[0] if response.data else None
+        except Exception as e:
+            print(f"Error getting question by ID: {e}")
+            return None
+
 class DatabaseManager:
     def __init__(self):
         # Try Supabase client first
@@ -457,6 +526,49 @@ class DatabaseManager:
             return self.supabase_client.get_route_by_id(route_id)
         else:
             return self.fallback_db.get_route_by_id(route_id)
+
+    def get_questions(self, site_id: Optional[int] = None) -> List[Dict[str, Any]]:
+        if self.use_supabase:
+            return self.supabase_client.get_questions(site_id)
+        else:
+            # Fallback mode doesn't support questions
+            print("⚠️ Questions are not supported in JSON mode")
+            return []
+
+    def add_question(self, question_data: Dict[str, Any]):
+        if self.use_supabase:
+            return self.supabase_client.add_question(question_data)
+        else:
+            print("⚠️ Questions are not supported in JSON mode")
+            return None
+
+    def update_question(self, question_id: int, question_data: Dict[str, Any]):
+        if self.use_supabase:
+            return self.supabase_client.update_question(question_id, question_data)
+        else:
+            print("⚠️ Questions are not supported in JSON mode")
+            return None
+
+    def delete_question(self, question_id: int):
+        if self.use_supabase:
+            return self.supabase_client.delete_question(question_id)
+        else:
+            print("⚠️ Questions are not supported in JSON mode")
+            return None
+
+    def delete_questions_by_site(self, site_id: int):
+        if self.use_supabase:
+            return self.supabase_client.delete_questions_by_site(site_id)
+        else:
+            print("⚠️ Questions are not supported in JSON mode")
+            return None
+
+    def get_question_by_id(self, question_id: int):
+        if self.use_supabase:
+            return self.supabase_client.get_question_by_id(question_id)
+        else:
+            print("⚠️ Questions are not supported in JSON mode")
+            return None
 
 # Create alias for backward compatibility
 SupabaseDatabase = DatabaseManager

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, BackgroundTasks, Query
 from models import Route, RouteWithId
 from database_manager import DatabaseManager
-from llm_utils import get_route_description
+from llm_utils import get_route_description, generate_route_questions
 from typing import List, Optional
 import threading
 
@@ -134,3 +134,55 @@ def regenerate_route_description(route_id: int):
     except Exception as e:
         print(f"Error regenerating route description: {e}")
         raise HTTPException(status_code=500, detail="Failed to generate route description")
+
+
+@router.get("/sites/{site_id}/route-questions")
+def generate_questions_for_site(site_id: int):
+    """Generate 5 short questions based on all route descriptions for a site to help determine the best route"""
+    db = DatabaseManager()
+    
+    # Get all routes for the specified site
+    routes = db.get_routes(site_id=site_id)
+    
+    if not routes:
+        raise HTTPException(status_code=404, detail="No routes found for this site")
+    
+    # Extract descriptions from all routes
+    route_descriptions = []
+    for route in routes:
+        description = route.get('description', '')
+        if description:
+            route_descriptions.append(description)
+    
+    if not route_descriptions:
+        raise HTTPException(status_code=404, detail="No route descriptions found for this site")
+    
+    try:
+        # Generate questions using LLM
+        questions = generate_route_questions(route_descriptions)
+        
+        # Delete existing questions for this site
+        db.delete_questions_by_site(site_id)
+        
+        # Insert new questions (limit to 5)
+        saved_questions = []
+        for question_text in questions[:5]:  # Ensure only 5 questions
+            question_data = {
+                "site_id": site_id,
+                "question": question_text
+            }
+            result = db.add_question(question_data)
+            if result:
+                saved_questions.append(result)
+        
+        return {
+            "site_id": site_id,
+            "questions": [q["question"] for q in saved_questions],
+            "total_routes": len(routes),
+            "routes_with_descriptions": len(route_descriptions),
+            "questions_saved": len(saved_questions)
+        }
+        
+    except Exception as e:
+        print(f"Error generating route questions: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate route questions")
