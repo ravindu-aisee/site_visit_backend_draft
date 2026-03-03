@@ -229,9 +229,15 @@ class SupabaseClient:
             # Convert route data to use point IDs if it contains full point objects
             converted_route = self._convert_route_to_ids(route_data)
             response = self.client.table('routes').insert(converted_route).execute()
-            return response.data[0] if response.data else None
+            
+            # Return the expanded route data (like get_route_by_id does)
+            if response.data:
+                route_id = response.data[0]['id']
+                return self.get_route_by_id(route_id)
+            return None
         except Exception as e:
             print(f"Error adding route: {e}")
+            return None
 
     def _convert_route_to_ids(self, route_data: Dict[str, Any]) -> Dict[str, Any]:
         """Convert route data from full point objects to point IDs"""
@@ -273,9 +279,14 @@ class SupabaseClient:
                 # Convert route data to use point IDs if it contains full point objects
                 converted_route = self._convert_route_to_ids(route_data)
                 response = self.client.table('routes').update(converted_route).eq('id', route_id).execute()
-                return response.data[0] if response.data else None
+                
+                # Return the expanded route data (like get_route_by_id does)
+                if response.data:
+                    return self.get_route_by_id(route_id)
+                return None
         except Exception as e:
             print(f"Error updating route: {e}")
+            return None
 
     def delete_route(self, idx: int):
         if not self.connected:
