@@ -1,7 +1,7 @@
 fastapi[standard]
 uvicorn[standard]
-openai
-google-generativeai
 python-dotenv
 supabase
 httpx
+mcp[cli]
+websockets
