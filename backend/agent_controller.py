@@ -17,8 +17,7 @@ Phase detection is determined by the request payload:
 
 import os
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-from typing import Any, Dict, List, Optional
+from models import TourRequest, TourResponse
 import httpx
 from dotenv import load_dotenv
 from logger import get_logger
@@ -30,43 +29,6 @@ logger = get_logger(__name__)
 AGENT_URL = os.getenv("AGENT_URL", "http://localhost:8001")
 
 router = APIRouter(prefix="/agent", tags=["agent"])
-
-
-# ── Request / Response models ─────────────────────────────────────────────────
-
-
-class Answer(BaseModel):
-    question: str
-    answer: str
-
-
-class TourContext(BaseModel):
-    selected_route_id: Optional[int] = None
-    selected_route_name: Optional[str] = None
-    answers: Optional[List[Answer]] = None
-    phase: Optional[str] = None  # "guided_tour" | None
-
-
-class TourRequest(BaseModel):
-    site_id: int
-    session_id: str
-    message: Optional[str] = None
-    context: Optional[TourContext] = None
-
-
-class TourResponse(BaseModel):
-    phase: str
-    message: str
-    # Phase 1 – onboarding
-    questions: Optional[List[str]] = None
-    # Phase 2 – route_selection
-    recommended_route_id: Optional[int] = None
-    recommended_route_name: Optional[str] = None
-    # Any extra fields the agent may return
-    extra: Optional[Dict[str, Any]] = None
-
-
-# ── Internal helpers ──────────────────────────────────────────────────────────
 
 
 async def _forward_post(path: str, body: dict):
@@ -93,9 +55,6 @@ async def _forward_post(path: str, body: dict):
             raise HTTPException(
                 status_code=exc.response.status_code, detail=exc.response.text
             )
-
-
-# ── Unified tour endpoint ─────────────────────────────────────────────────────
 
 
 @router.post("/tour", response_model=TourResponse)
