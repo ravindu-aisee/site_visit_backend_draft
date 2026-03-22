@@ -1,0 +1,128 @@
+[
+  {
+    "id": "sp001",
+    "name": "Vanda tessellata",
+    "common_name": "Wavy-petalled Vanda",
+    "family": "Orchidaceae",
+    "found_at": ["Orchid House"],
+    "description": "A native Sri Lankan orchid prized for its tessellated net-patterned flowers in shades of brown, yellow, and purple. Endemic to Sri Lanka and southern India, it grows epiphytically on tree branches. Used in Ayurvedic medicine for centuries.",
+    "fun_fact": "The dried flowers of Vanda tessellata have been used in Ayurvedic medicine to treat rheumatism and nervous disorders for over 2000 years."
+  },
+  {
+    "id": "sp002",
+    "name": "Dendrobium moniliforme",
+    "common_name": "Bead Dendrobium",
+    "family": "Orchidaceae",
+    "found_at": ["Orchid House"],
+    "description": "A delicate epiphytic orchid producing small white to pale pink fragrant blooms clustered along slender cane-like stems. One of the oldest cultivated orchids in Asia, cherished for its subtle fragrance and elegant simplicity.",
+    "fun_fact": "Dendrobium moniliforme appears in Japanese botanical art and poetry dating back over 1300 years, making it one of the most historically documented ornamental plants in Asia."
+  },
+  {
+    "id": "sp003",
+    "name": "Dendrobium macrophyllum",
+    "common_name": "Large-leaved Dendrobium",
+    "family": "Orchidaceae",
+    "found_at": ["Orchid House"],
+    "description": "A robust tropical orchid with large fleshy leaves and clusters of long-lasting flowers in greenish-yellow with purple markings. Found across southeast Asia and the Pacific islands.",
+    "fun_fact": "This orchid can produce flowers that remain fresh-looking for up to 8 weeks — unusually long even among long-lasting orchid varieties."
+  },
+  {
+    "id": "sp004",
+    "name": "Caryota urens",
+    "common_name": "Javan Fishtail Palm",
+    "family": "Arecaceae",
+    "found_at": ["Palm Avenue"],
+    "description": "Tall palms with distinctive fishtail-shaped leaflets lining the famous Palm Avenue. These specimens were planted in 1861 under British Superintendent George Gardner. Each tree flowers only once before dying, making every flowering event a rare spectacle.",
+    "fun_fact": "The sap of the Javan Fishtail Palm is tapped to produce toddy, a traditional Sri Lankan beverage. After flowering, the entire tree dies — meaning each palm blooms only once in its lifetime, in a single grand finale."
+  },
+  {
+    "id": "sp005",
+    "name": "Roystonea regia",
+    "common_name": "Royal Palm",
+    "family": "Arecaceae",
+    "found_at": ["Palm Avenue", "Heritage Pavilion"],
+    "description": "A majestic Cuban native reaching up to 30 metres in height, instantly recognised by its smooth pale grey trunk and vivid bright green crown shaft just below the arching fronds. Planted throughout the gardens as a symbol of tropical grandeur.",
+    "fun_fact": "The Royal Palm is the national tree of Cuba, appearing on the Cuban national coat of arms. The trees are so important that cutting one down without government permission is illegal in Cuba."
+  },
+  {
+    "id": "sp006",
+    "name": "Dendrocalamus giganteus",
+    "common_name": "Giant Bamboo",
+    "family": "Poaceae",
+    "found_at": ["Giant Bamboo Section"],
+    "description": "The world's largest bamboo species, growing up to 30 centimetres per day under ideal conditions and reaching heights of 25 to 30 metres. The SGB specimen is a mature clump estimated to be over 100 years old, with individual stems more than 25 centimetres in diameter.",
+    "fun_fact": "Giant Bamboo is technically a grass, not a tree. Bamboo absorbs carbon dioxide 35 percent faster than most tree species, making it one of the most effective natural carbon sinks on Earth."
+  },
+  {
+    "id": "sp007",
+    "name": "Cinnamomum verum",
+    "common_name": "Ceylon Cinnamon",
+    "family": "Lauraceae",
+    "found_at": ["Spice Garden"],
+    "description": "The prized true cinnamon native to Sri Lanka, valued globally for its delicate sweet flavour and warm aroma. The inner bark is carefully hand-peeled and dried into the familiar quill-shaped cinnamon sticks. Ceylon cinnamon has a lower coumarin content than cassia cinnamon, making it safer for regular consumption.",
+    "fun_fact": "Ceylon cinnamon was so prized in ancient trade that a consignment of it was considered more valuable than gold by weight in medieval Europe. Sri Lanka still supplies around 90 percent of the world's true cinnamon today."
+  },
+  {
+    "id": "sp008",
+    "name": "Myristica fragrans",
+    "common_name": "Nutmeg",
+    "family": "Myristicaceae",
+    "found_at": ["Spice Garden"],
+    "description": "A tropical evergreen tree that produces two distinct spices from a single fruit: the seed kernel is dried to produce nutmeg, and the red lacy seed covering is dried to produce mace. Both were key commodities in the colonial spice trade centred on the Indonesian Spice Islands.",
+    "fun_fact": "Nutmeg was once so extraordinarily valuable that the Dutch Republic fought the Banda Wars in the 1600s to gain a monopoly over the islands where it grew. A small bag of nutmeg was worth a small fortune in 17th-century Europe."
+  },
+  {
+    "id": "sp009",
+    "name": "Syzygium aromaticum",
+    "common_name": "Cloves",
+    "family": "Myrtaceae",
+    "found_at": ["Spice Garden"],
+    "description": "An aromatic tropical evergreen whose dried, unopened flower buds are the familiar clove spice. The tree produces clusters of white flowers which must be harvested by hand before they open. Cloves have been traded from the Maluku Islands for over 2000 years.",
+    "fun_fact": "Clove essential oil contains eugenol, a powerful natural analgesic and antiseptic that dentists still use today in temporary fillings and to soothe toothache pain."
+  },
+  {
+    "id": "sp010",
+    "name": "Elettaria cardamomum",
+    "common_name": "Green Cardamom",
+    "family": "Zingiberaceae",
+    "found_at": ["Spice Garden"],
+    "description": "A tall perennial herb native to southern India and Sri Lanka, producing small green pods containing intensely fragrant seeds. Often called the queen of spices, cardamom is the world's third most expensive spice after saffron and vanilla.",
+    "fun_fact": "Ancient Egyptians chewed cardamom seeds to clean their teeth and freshen their breath — making cardamom one of the world's earliest breath-freshening remedies, used thousands of years before toothpaste."
+  },
+  {
+    "id": "sp011",
+    "name": "Rosa hybrida",
+    "common_name": "Hybrid Tea Rose",
+    "family": "Rosaceae",
+    "found_at": ["Rose Garden"],
+    "description": "The Rose Garden features over 50 named varieties of hybrid tea roses arranged in colour-themed circular beds. The collection spans from ancient cultivars bred in the 19th century to modern fragrant varieties, covering the full colour spectrum from soft cream and lemon to deep crimson and lavender.",
+    "fun_fact": "Roses have been cultivated for beauty and fragrance for over 5000 years. The oldest known living rose is believed to be around 1000 years old and grows climbing up a wall of Hildesheim Cathedral in Germany."
+  },
+  {
+    "id": "sp012",
+    "name": "Nelumbo nucifera",
+    "common_name": "Sacred Lotus",
+    "family": "Nelumbonaceae",
+    "found_at": ["Meditation Pond", "Japanese Garden"],
+    "description": "An aquatic perennial revered across Asian cultures for over 3000 years. Large pink or white flowers rise on long stalks above the round floating leaves. The flowers open with the morning sun and close at night. The lotus is a symbol of purity, enlightenment, and spiritual rebirth in Buddhism and Hinduism.",
+    "fun_fact": "Lotus seeds have one of the longest documented lifespans in the plant kingdom. Seeds discovered in a dry lake bed in China were successfully germinated — they were over 1300 years old, making lotus quite literally a plant that transcends centuries."
+  },
+  {
+    "id": "sp013",
+    "name": "Salix babylonica",
+    "common_name": "Weeping Willow",
+    "family": "Salicaceae",
+    "found_at": ["Meditation Pond"],
+    "description": "A graceful deciduous tree with long, arching branches that cascade down to trail across the water surface of the Meditation Pond. The weeping willow is one of the most recognisable silhouettes in garden design, evoking a sense of gentle melancholy and peace.",
+    "fun_fact": "Willow bark contains salicin, the compound from which aspirin was originally derived. The ancient Egyptians and Greeks used willow bark tea to relieve pain and fever thousands of years before modern medicine isolated its active ingredient."
+  },
+  {
+    "id": "sp014",
+    "name": "Piper nigrum",
+    "common_name": "Black Pepper",
+    "family": "Piperaceae",
+    "found_at": ["Spice Garden"],
+    "description": "A woody climbing vine native to south India that produces the world's most traded spice. The same plant yields black, white, green, and red peppercorns depending on when they are harvested and how they are processed. Vines in the Spice Garden are trained over wooden poles.",
+    "fun_fact": "Black pepper was once so valuable in medieval Europe that it was used as currency to pay taxes, ransoms, and rent. The phrase 'peppercorn rent' — meaning a token or minimal payment — survives in English to this day from this era."
+  }
+]

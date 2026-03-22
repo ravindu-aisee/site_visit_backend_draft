@@ -98,3 +98,65 @@ def get_sites() -> str:
         for s in sites
     ]
     return "\n".join(lines)
+
+
+@mcp.tool()
+def get_site_details(site_id: int) -> str:
+    """Retrieve detailed information about a specific site by its ID.
+
+    Returns the site name, description, and location.
+    Call this when you need context about the garden before generating
+    onboarding questions or answering general garden questions.
+    """
+    logger.info(f"[MCP] get_site_details called | site_id={site_id}")
+    db = DatabaseManager()
+    sites = db.get_sites()
+
+    site = next((s for s in sites if s.get("id") == site_id), None)
+    if not site:
+        logger.warning(f"[MCP] get_site_details | No site found for site_id={site_id}")
+        return f"No site found with site_id={site_id}"
+
+    logger.info(f"[MCP] get_site_details | Found site: {site['name']}")
+    return (
+        f"Site ID: {site['id']}\n"
+        f"Name: {site['name']}\n"
+        f"Location: {site.get('location', 'Unknown')}\n"
+        f"Description: {site.get('description', 'No description available')}"
+    )
+
+
+@mcp.tool()
+def get_facilities(site_id: int, facility_type: str = "") -> str:
+    """Retrieve facilities (toilets, rest areas, etc.) available at a site.
+
+    Returns facility IDs, labels, types, coordinates, and descriptions.
+    Optionally filter by type: 'toilet' or 'rest'.
+    Note: for computing the NEAREST facility from a GPS position, the
+    guide agent should use the local find_nearest_facility tool instead.
+    """
+    logger.info(f"[MCP] get_facilities called | site_id={site_id} type={facility_type!r}")
+    db = DatabaseManager()
+    facilities = db.get_facilities(site_id=site_id)
+
+    if not facilities:
+        logger.warning(f"[MCP] get_facilities | No facilities for site_id={site_id}")
+        return f"No facilities found for site_id={site_id}"
+
+    if facility_type:
+        facilities = [f for f in facilities if f.get("type", "").lower() == facility_type.lower()]
+
+    if not facilities:
+        return f"No facilities of type '{facility_type}' found for site_id={site_id}"
+
+    logger.info(f"[MCP] get_facilities | Returning {len(facilities)} facilit(y/ies)")
+    lines: list[str] = []
+    for f in facilities:
+        lines.append(
+            f"ID: {f['id']} | Type: {f['type']} | Label: {f['label']} "
+            f"| lat: {f['lat']} lng: {f['lng']}"
+        )
+        if f.get("description"):
+            lines.append(f"  Description: {f['description']}")
+        lines.append("---")
+    return "\n".join(lines)

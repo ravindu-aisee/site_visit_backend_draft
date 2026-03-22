@@ -1,0 +1,6 @@
+streamlit
+plotly
+requests
+SpeechRecognition
+pyaudio
+pyttsx3

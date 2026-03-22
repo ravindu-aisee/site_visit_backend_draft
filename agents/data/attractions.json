@@ -1,0 +1,82 @@
+[
+  {
+    "id": "at001",
+    "name": "Orchid House",
+    "type": "exhibition_building",
+    "location_hint": "Main Tour Route — second stop after the Main Gate",
+    "description": "A dedicated greenhouse showcasing over 300 orchid species, including rare endemic Sri Lankan varieties found nowhere else in the world. Temperature and humidity are precisely maintained for optimal blooming throughout the year. The collection includes epiphytic, terrestrial, and lithophytic species from across the tropics.",
+    "historical_note": "The original orchid collection at SGB was begun in 1890 by British botanists. The current dedicated greenhouse building was constructed in 1970 and significantly expanded in 2001 to accommodate the growing collection. It is considered one of the finest orchid collections in Asia."
+  },
+  {
+    "id": "at002",
+    "name": "Palm Avenue",
+    "type": "historic_landmark",
+    "location_hint": "Main Tour Route — third stop, a 500-metre straight avenue",
+    "description": "An iconic avenue stretching over 500 metres, flanked on both sides by evenly spaced towering Javan Fishtail Palms. The perfect symmetry and cathedral-like palm canopy create one of the most dramatic and photographed vistas in Sri Lanka. Walking the avenue feels like passing through a natural tunnel of giant palms.",
+    "historical_note": "Palm Avenue was planted in 1861 under British Superintendent George Gardner. The original trees are still standing — now over 160 years old. The avenue was designed in the formal French garden tradition, aligning perfectly on a north-south axis."
+  },
+  {
+    "id": "at003",
+    "name": "Giant Java Fig Tree",
+    "type": "historic_tree",
+    "location_hint": "Heritage Walk — third stop, between Bamboo Section and Spice Garden",
+    "description": "A magnificent Ficus benjamina estimated to be over 200 years old, with an enormous canopy spanning nearly 40 metres across. Hundreds of aerial roots have descended from the branches over two centuries, touching the ground and thickening into woody pillars that form a natural colonnade around the main trunk. Walking among the roots is like entering a living cathedral.",
+    "historical_note": "This tree was likely already mature when the botanical gardens were formally established by the British in the early 19th century. Local oral tradition holds that it sheltered both colonial botanists and Kandyan villagers throughout Sri Lanka's turbulent history."
+  },
+  {
+    "id": "at004",
+    "name": "Heritage Pavilion",
+    "type": "historic_structure",
+    "location_hint": "Heritage Walk — final stop at the south-east corner of the gardens",
+    "description": "A beautifully preserved Victorian-era pavilion built in the 1880s, featuring ornate cast-iron columns, decorative ironwork frieze panels, and a distinctive terracotta-tiled pitched roof. The pavilion served as an outdoor rest and refreshment point for colonial-era visitors, botanists, and officials for over 140 years.",
+    "historical_note": "The ironwork was manufactured in Britain and shipped to Sri Lanka to be assembled in situ by local craftsmen under the supervision of colonial Superintendent Henry Trimen. Listed as a protected historic monument. Comprehensively restored in 2003."
+  },
+  {
+    "id": "at005",
+    "name": "Glass House",
+    "type": "historic_structure",
+    "location_hint": "Floral Discovery Route — third stop, after the Rose Garden",
+    "description": "An elegant Victorian greenhouse constructed in 1893, designed in the style of the Great Palm House at Kew Gardens, London. The structure features the original Victorian cast-iron framework now fitted with modern safety glazing. Inside, cool misty air maintains the temperate and alpine plants that cannot survive Sri Lanka's outdoor tropical climate.",
+    "historical_note": "Modelled directly on the Kew Gardens Palm House, the Glass House at SGB was built during a period of great enthusiasm for botanical science in the British Empire. The structure was comprehensively restored in 2004, with the original 19th-century iron framework retained throughout."
+  },
+  {
+    "id": "at006",
+    "name": "Japanese Garden",
+    "type": "garden_area",
+    "location_hint": "Floral Discovery Route — fourth stop, before the Meditation Pond",
+    "description": "A carefully designed contemplative space following traditional Japanese Karesansui, or dry landscape, principles. Features include raked gravel areas representing water, large stepping stones, a simple wooden arched bridge, a stone lantern, and precisely shaped evergreen shrubs. The garden offers a serene contrast to the lush tropical planting elsewhere in the gardens.",
+    "historical_note": "The Japanese Garden was designed and created in 1986 as an official gift from the Japan-Sri Lanka friendship association to mark a diplomatic cultural exchange. The designers worked with traditional Japanese garden craftsmen and local botanists to create an authentic Karesansui garden in a tropical setting."
+  },
+  {
+    "id": "at007",
+    "name": "Meditation Pond",
+    "type": "natural_feature",
+    "location_hint": "Floral Discovery Route — final stop at the south-west edge of the garden",
+    "description": "A serene circular pond originally formed from a natural shallow depression in the landscape, bordered by weeping willow trees whose long branches trail gently across the water surface. Sacred lotus plants bloom throughout the year on the still surface. The pond is a place of genuine quiet and reflection, particularly peaceful in the early morning.",
+    "historical_note": "The natural depression was converted into an ornamental pond in 1912. Sacred lotus plants were introduced by the Buddhist clergy of the Asgiriya Maha Viharaya temple as a gift to the gardens. The surrounding weeping willow trees were planted in the 1930s by garden superintendent T.B. Worthington."
+  },
+  {
+    "id": "at008",
+    "name": "South Gate",
+    "type": "historic_landmark",
+    "location_hint": "Heritage Walk — starting point at the southern boundary of the gardens",
+    "description": "A grand colonial stone arch gateway marking the southern entrance to the botanical gardens. Two enormous Cannonball trees, Couroupita guianensis, flank the arch, their spectacular cauliflorous blooms — large pink and red flowers growing directly from the grey trunk — visible at close range. The gate structure dates from the colonial period.",
+    "historical_note": "The South Gate marks the oldest part of the SGB gardens, which were originally planted as a royal pleasure garden by the Kandyan Kings before the British colonial era began. The stone arch was built or significantly enlarged by British administrators in the early 19th century to formalise the garden entrance."
+  },
+  {
+    "id": "at009",
+    "name": "Rose Garden",
+    "type": "garden_area",
+    "location_hint": "Floral Discovery Route — second stop, after the Floral Entrance",
+    "description": "A formally laid out circular garden with rose beds arranged in concentric rings around a small central fountain. Over 50 named varieties of hybrid tea roses are grown, organised by colour gradient from pale shades nearest the centre to deeper tones at the outer beds. The fragrance is most intense in the morning and after light rain.",
+    "historical_note": "The Rose Garden was established in the early 20th century and has been continuously cultivated and replanted since. The fountain at the centre is original, installed in 1923. The current collection balances historic Victorian-era rose cultivars with modern disease-resistant and highly fragrant varieties."
+  },
+  {
+    "id": "at010",
+    "name": "Giant Bamboo Section",
+    "type": "natural_feature",
+    "location_hint": "Heritage Walk — second stop, after the South Gate",
+    "description": "An established grove of Giant Bamboo, Dendrocalamus giganteus, occupying a substantial area of the Heritage Walk. The mature clump is estimated to be over 100 years old. Individual culms, as bamboo stems are correctly called, reach heights of 25 to 30 metres and diameters exceeding 25 centimetres. The grove creates a distinctive microclimate: shadier, cooler, and acoustically different from the surrounding garden.",
+    "historical_note": "The Giant Bamboo planting at SGB is one of the oldest documented Dendrocalamus giganteus specimens in South Asia. The clump has grown continuously since planting without any human intervention and is considered a significant living botanical specimen."
+  }
+]

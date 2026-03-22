@@ -1,4 +1,5 @@
 import os
+import time as _time
 from dotenv import load_dotenv
 from database import InMemoryDatabase
 from typing import Dict, Any, List, Optional
@@ -17,6 +18,21 @@ except ImportError:
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
 SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_KEY", "")
+
+# ── Module-level timed cache (60 s TTL) ──────────────────────────────────────
+_CACHE_TTL = 60.0
+_cache: Dict[str, Dict[str, Any]] = {}
+
+
+def _cache_get(key: str):
+    entry = _cache.get(key)
+    if entry and (_time.monotonic() - entry["ts"]) < _CACHE_TTL:
+        return entry["data"]
+    return None
+
+
+def _cache_set(key: str, data) -> None:
+    _cache[key] = {"data": data, "ts": _time.monotonic()}
 
 class SupabaseClient:
     def __init__(self):
@@ -88,40 +104,132 @@ class SupabaseClient:
     def get_points(self, site_id: Optional[int] = None) -> List[Dict[str, Any]]:
         if not self.connected:
             return []
-        
+
+        cache_key = f"points_{site_id}"
+        cached = _cache_get(cache_key)
+        if cached is not None:
+            return cached
+
         try:
-            query = self.client.table('points').select('*')
-            # Only filter by site_id if the column exists in the database
+            query = self.client.table('points').select(
+                'id, site_id, name, description, tags, summary, image_url, '
+                'lat, lng, beacon_radius_m, beacon_announcement'
+            )
             if site_id is not None:
-                try:
-                    query = query.eq('site_id', site_id)
-                except Exception as e:
-                    # If site_id column doesn't exist, ignore filtering
-                    if 'does not exist' in str(e):
-                        pass
-                    else:
-                        raise
+                query = query.eq('site_id', site_id)
             response = query.execute()
-            return [
+            result = [
                 {
                     "id": point["id"],
-                    "site_id": point.get("site_id", 1),  # Default to site 1 for backward compatibility
+                    "site_id": point.get("site_id", 1),
                     "name": point["name"],
-                    "description": point["description"],
-                    "tags": point["tags"] or [],
-                    "summary": point["summary"],
-                    "image_url": point["image_url"]
+                    "description": point.get("description") or "",
+                    "tags": point.get("tags") or [],
+                    "summary": point.get("summary") or "",
+                    "image_url": point.get("image_url") or "",
+                    "lat": point.get("lat"),
+                    "lng": point.get("lng"),
+                    "beacon_radius_m": point.get("beacon_radius_m") or 20.0,
+                    "beacon_announcement": point.get("beacon_announcement") or "",
                 }
                 for point in response.data
             ]
+            _cache_set(cache_key, result)
+            return result
         except Exception as e:
             print(f"Error getting points: {e}")
+            return []
+
+    def get_facilities(self, site_id: int) -> List[Dict[str, Any]]:
+        if not self.connected:
+            return []
+
+        cache_key = f"facilities_{site_id}"
+        cached = _cache_get(cache_key)
+        if cached is not None:
+            return cached
+
+        try:
+            response = (
+                self.client.table('facilities')
+                .select('id, site_id, type, label, lat, lng, description')
+                .eq('site_id', site_id)
+                .execute()
+            )
+            result = [
+                {
+                    "id": f["id"],
+                    "site_id": f.get("site_id", site_id),
+                    "type": f["type"],
+                    "label": f["label"],
+                    "lat": float(f["lat"]),
+                    "lng": float(f["lng"]),
+                    "description": f.get("description") or "",
+                }
+                for f in response.data
+            ]
+            _cache_set(cache_key, result)
+            return result
+        except Exception as e:
+            print(f"Error getting facilities: {e}")
+            return []
+
+    def get_demo_routes(self, site_id: int) -> List[Dict[str, Any]]:
+        """Return routes with ordered waypoints (lat/lng/beacon data) for the demo app."""
+        if not self.connected:
+            return []
+
+        cache_key = f"demo_routes_{site_id}"
+        cached = _cache_get(cache_key)
+        if cached is not None:
+            return cached
+
+        try:
+            routes_resp = (
+                self.client.table('routes')
+                .select('id, route_name, description, route_order')
+                .eq('site_id', site_id)
+                .execute()
+            )
+            if not routes_resp.data:
+                return []
+
+            points = self.get_points(site_id)
+            points_by_id = {p["id"]: p for p in points}
+
+            result = []
+            for route in routes_resp.data:
+                route_order = route.get("route_order") or []
+                waypoints = []
+                for pid in route_order:
+                    pt = points_by_id.get(int(pid))
+                    if pt and pt.get("lat") is not None and pt.get("lng") is not None:
+                        waypoints.append({
+                            "id": str(pt["id"]),
+                            "label": pt["name"],
+                            "lat": float(pt["lat"]),
+                            "lng": float(pt["lng"]),
+                            "beacon_radius_m": float(pt.get("beacon_radius_m") or 20.0),
+                            "beacon_announcement": pt.get("beacon_announcement") or "",
+                            "description": pt.get("description") or "",
+                        })
+                result.append({
+                    "id": route["id"],
+                    "route_name": route["route_name"],
+                    "description": route.get("description") or "",
+                    "waypoints": waypoints,
+                })
+
+            _cache_set(cache_key, result)
+            return result
+        except Exception as e:
+            print(f"Error getting demo routes: {e}")
             return []
 
     def add_point(self, point_data: Dict[str, Any]):
         if not self.connected:
             return
-        
+
         try:
             response = self.client.table('points').insert(point_data).execute()
             return response.data[0] if response.data else None
@@ -482,6 +590,18 @@ class DatabaseManager:
         else:
             # In fallback mode, ignore site filtering and return all points
             return self.fallback_db.get_points()
+
+    def get_facilities(self, site_id: int) -> List[Dict[str, Any]]:
+        if self.use_supabase:
+            return self.supabase_client.get_facilities(site_id)
+        else:
+            return []
+
+    def get_demo_routes(self, site_id: int) -> List[Dict[str, Any]]:
+        if self.use_supabase:
+            return self.supabase_client.get_demo_routes(site_id)
+        else:
+            return []
 
     def add_point(self, point_data: Dict[str, Any]):
         if self.use_supabase:

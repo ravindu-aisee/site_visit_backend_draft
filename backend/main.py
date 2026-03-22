@@ -1,12 +1,31 @@
 import asyncio
+import logging
 import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, WebSocket
+
+# Suppress the harmless WinError 10054 that asyncio logs when an MCP HTTP/2 client
+# disconnects abruptly (ProactorEventLoop pipe cleanup). The requests succeed fine;
+# this is purely cosmetic noise. uvicorn owns the event loop so we cannot switch
+# loop policies from inside main.py — the logging filter is the reliable fix.
+class _SuppressConnectionReset(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        exc = record.exc_info[1] if record.exc_info else None
+        if isinstance(exc, ConnectionResetError):
+            return False
+        if "_ProactorBasePipeTransport" in record.getMessage():
+            return False
+        return True
+
+logging.getLogger("asyncio").addFilter(_SuppressConnectionReset())
 from fastapi.middleware.cors import CORSMiddleware
 from point_controller import router as point_router
 from route_controller import router as route_router
 from site_controller import router as site_router
 from agent_controller import router as agent_router
+from location_controller import router as location_router
+from demo_controller import router as demo_router
+from ask_controller import router as ask_router
 from database_manager import DatabaseManager
 from models import Point, Site
 from mcp_server import mcp
@@ -92,6 +111,9 @@ app.include_router(point_router)
 app.include_router(route_router)
 app.include_router(site_router)
 app.include_router(agent_router)
+app.include_router(location_router)
+app.include_router(demo_router)
+app.include_router(ask_router)
 
 # MCP endpoint: http://localhost:8000/mcp/mcp
 app.mount("/mcp", _mcp_asgi)

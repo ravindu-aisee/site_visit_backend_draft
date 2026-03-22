@@ -22,6 +22,11 @@ class Point(BaseModel):
     tags: List[str]
     summary: str
     image_url: str
+    # Geo / beacon fields (populated from DB when available)
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    beacon_radius_m: float = 20.0
+    beacon_announcement: str = ""
 
 
 class PointWithId(BaseModel):
@@ -32,6 +37,20 @@ class PointWithId(BaseModel):
     tags: List[str]
     summary: str
     image_url: str
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    beacon_radius_m: float = 20.0
+    beacon_announcement: str = ""
+
+
+class FacilityWithId(BaseModel):
+    id: int
+    site_id: int
+    type: str                  # toilet | rest | shop | first-aid
+    label: str
+    lat: float
+    lng: float
+    description: str = ""
 
 
 class Stop(BaseModel):
@@ -70,6 +89,20 @@ class Answer(BaseModel):
     answer: str
 
 
+class LocationNotification(BaseModel):
+    type: str       # e.g. "beacon_entered"
+    zone_id: str
+    message: str
+
+
+class LocationUpdate(BaseModel):
+    session_id: str
+    site_id: int    # required for backend beacon detection
+    lat: float
+    lng: float
+    timestamp: Optional[str] = None
+
+
 class TourContext(BaseModel):
     selected_route_id: Optional[int] = None
     selected_route_name: Optional[str] = None
@@ -98,3 +131,17 @@ class TourResponse(BaseModel):
 
 class QuestionUpdate(BaseModel):
     question: str
+
+
+class AskRequest(BaseModel):
+    session_id: str
+    site_id: int
+    message: str
+    route_name: Optional[str] = None
+    # Current GPS position forwarded from demo → backend → agents
+    current_lat: Optional[float] = None
+    current_lng: Optional[float] = None
+
+
+class AskResponse(BaseModel):
+    message: str
