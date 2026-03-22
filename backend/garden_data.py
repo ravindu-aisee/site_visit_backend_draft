@@ -10,6 +10,7 @@ Base location: Royal Botanical Gardens, (~7.268°N, 80.595°E)
 """
 
 import logging as _logging
+
 _logger = _logging.getLogger(__name__)
 
 
@@ -19,6 +20,7 @@ def warn_if_used(name: str = "hardcoded garden data") -> None:
         "[Fallback] Using %s from garden_data.py — Supabase data unavailable or not seeded.",
         name,
     )
+
 
 # ── Main route beacons (ordered along the path) ───────────────────────────────
 
@@ -39,9 +41,7 @@ ROUTE_POINTS = [
         "lng": 80.5948,
         "type": "beacon",
         "order": 1,
-        "description": (
-            "The famous Orchid House showcasing over 300 orchid species."
-        ),
+        "description": ("The famous Orchid House showcasing over 300 orchid species."),
     },
     {
         "id": "poi_2",
@@ -108,9 +108,7 @@ FACILITIES = [
 # ── Pre-scripted beacon announcements (TTS-friendly) ─────────────────────────
 
 BEACON_ANNOUNCEMENTS = {
-    "start": (
-        "Hi. Ravindu"
-    ),
+    "start": ("Hi. Ravindu"),
     "poi_1": (
         "You have arrived Ravindu"
         "Explore the beautiful collection of over 300 orchid species here."

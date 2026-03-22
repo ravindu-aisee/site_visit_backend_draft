@@ -106,4 +106,3 @@ RESPONSE RULES
 - Never invent species names, distances, historical facts, or dates.
 - Always use the visitor's current route name when it helps contextualise the answer.
 """
-

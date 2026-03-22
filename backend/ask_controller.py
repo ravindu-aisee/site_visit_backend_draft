@@ -63,7 +63,9 @@ async def ask(request: AskRequest):
 
     except httpx.HTTPStatusError as exc:
         msg = f"Agent returned an error (HTTP {exc.response.status_code})."
-        logger.error(f"[Ask] HTTPStatusError {exc.response.status_code}: {exc.response.text[:200]}")
+        logger.error(
+            f"[Ask] HTTPStatusError {exc.response.status_code}: {exc.response.text[:200]}"
+        )
         return AskResponse(message=msg)
 
     except Exception as exc:

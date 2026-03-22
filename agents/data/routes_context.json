@@ -6,7 +6,12 @@
     "accessibility_notes": "Fully paved flat paths throughout. No steps or steep inclines. Suitable for wheelchairs and visitors with mobility aids. Estimated walking distance approximately 1.2 kilometres.",
     "duration_minutes": 45,
     "poi_count": 4,
-    "poi_names": ["Start (Main Gate)", "Orchid House", "Palm Avenue", "End (Exit Pavilion)"],
+    "poi_names": [
+      "Start (Main Gate)",
+      "Orchid House",
+      "Palm Avenue",
+      "End (Exit Pavilion)"
+    ],
     "highlights": [
       "Over 300 orchid species in the Orchid House",
       "160-year-old Javan Fishtail Palms lining Palm Avenue",
@@ -21,7 +26,13 @@
     "accessibility_notes": "Mostly flat with one gentle incline approaching the Spice Garden. Packed gravel paths on the upper section — stable but audibly different underfoot. Suitable for most visitors including those with mobility aids. Estimated walking distance approximately 1.4 kilometres.",
     "duration_minutes": 55,
     "poi_count": 5,
-    "poi_names": ["South Gate", "Giant Bamboo Section", "Giant Java Fig Tree", "Spice Garden", "Heritage Pavilion"],
+    "poi_names": [
+      "South Gate",
+      "Giant Bamboo Section",
+      "Giant Java Fig Tree",
+      "Spice Garden",
+      "Heritage Pavilion"
+    ],
     "highlights": [
       "A 200-year-old Giant Java Fig with aerial root columns",
       "The oldest part of the SGB gardens — originally a Kandyan royal pleasure garden",
@@ -36,7 +47,13 @@
     "accessibility_notes": "Entirely flat paved and gravel paths. The Japanese Garden section has stepping stones — walk slowly and follow audio guidance. The Meditation Pond path is smooth and level. Best experienced in the morning when roses and lotus are in full bloom. Estimated walking distance approximately 1.3 kilometres.",
     "duration_minutes": 50,
     "poi_count": 5,
-    "poi_names": ["Floral Entrance", "Rose Garden", "Glass House", "Japanese Garden", "Meditation Pond"],
+    "poi_names": [
+      "Floral Entrance",
+      "Rose Garden",
+      "Glass House",
+      "Japanese Garden",
+      "Meditation Pond"
+    ],
     "highlights": [
       "Over 50 rose varieties in the circular Rose Garden",
       "Victorian Glass House from 1893 with rare alpine plants",

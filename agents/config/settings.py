@@ -40,7 +40,9 @@ class Settings(BaseSettings):
             pwd = urllib.parse.quote(self.supabase_db_password, safe="")
             # AsyncPostgresDb (SQLAlchemy async engine) requires the asyncpg
             # driver — use postgresql+asyncpg:// not postgresql://
-            self.supabase_db_url = f"postgresql+asyncpg://postgres:{pwd}@{host}:5432/postgres"
+            self.supabase_db_url = (
+                f"postgresql+asyncpg://postgres:{pwd}@{host}:5432/postgres"
+            )
         return self
 
 

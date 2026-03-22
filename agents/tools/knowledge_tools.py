@@ -32,7 +32,10 @@ def _haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     dphi = math.radians(lat2 - lat1)
     dlam = math.radians(lng2 - lng1)
-    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
+    a = (
+        math.sin(dphi / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
+    )
     return 2 * R * math.asin(math.sqrt(a))
 
 
@@ -41,11 +44,19 @@ def _compass_bearing(lat1: float, lng1: float, lat2: float, lng2: float) -> str:
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     dlam = math.radians(lng2 - lng1)
     x = math.sin(dlam) * math.cos(phi2)
-    y = math.cos(phi1) * math.sin(phi2) - math.sin(phi1) * math.cos(phi2) * math.cos(dlam)
+    y = math.cos(phi1) * math.sin(phi2) - math.sin(phi1) * math.cos(phi2) * math.cos(
+        dlam
+    )
     bearing = math.degrees(math.atan2(x, y)) % 360
     directions = [
-        "North", "Northeast", "East", "Southeast",
-        "South", "Southwest", "West", "Northwest",
+        "North",
+        "Northeast",
+        "East",
+        "Southeast",
+        "South",
+        "Southwest",
+        "West",
+        "Northwest",
     ]
     return directions[round(bearing / 45) % 8]
 
@@ -97,15 +108,17 @@ def search_knowledge(query: str) -> str:
         except FileNotFoundError:
             continue
         for record in records:
-            searchable = " ".join([
-                record.get("name", ""),
-                record.get("common_name", ""),
-                record.get("description", ""),
-                record.get("historical_note", ""),
-                record.get("fun_fact", ""),
-                " ".join(record.get("found_at", [])),
-                record.get("location_hint", ""),
-            ]).lower()
+            searchable = " ".join(
+                [
+                    record.get("name", ""),
+                    record.get("common_name", ""),
+                    record.get("description", ""),
+                    record.get("historical_note", ""),
+                    record.get("fun_fact", ""),
+                    " ".join(record.get("found_at", [])),
+                    record.get("location_hint", ""),
+                ]
+            ).lower()
             if any(w in searchable for w in query_words):
                 results.append(record)
 
@@ -174,7 +187,9 @@ def find_nearest_facility(
 
     # Filter by type if requested
     ft = facility_type.lower().strip()
-    filtered = [f for f in facilities if ft in f.get("type", "").lower()] if ft else facilities
+    filtered = (
+        [f for f in facilities if ft in f.get("type", "").lower()] if ft else facilities
+    )
     if not filtered:
         filtered = facilities  # fall back to all if filter yields no results
 
@@ -183,8 +198,10 @@ def find_nearest_facility(
     for f in filtered:
         try:
             d = _haversine_m(
-                current_lat, current_lng,
-                float(f["lat"]), float(f["lng"]),
+                current_lat,
+                current_lng,
+                float(f["lat"]),
+                float(f["lng"]),
             )
             with_dist.append((d, f))
         except (KeyError, TypeError, ValueError):
@@ -196,8 +213,10 @@ def find_nearest_facility(
     with_dist.sort(key=lambda x: x[0])
     dist_m, nearest = with_dist[0]
     bearing = _compass_bearing(
-        current_lat, current_lng,
-        float(nearest["lat"]), float(nearest["lng"]),
+        current_lat,
+        current_lng,
+        float(nearest["lat"]),
+        float(nearest["lng"]),
     )
     label = nearest.get("label", "Facility")
     ftype = nearest.get("type", "facility")
@@ -281,8 +300,10 @@ def get_navigation_hint(
     for idx, wp in enumerate(waypoints):
         try:
             d = _haversine_m(
-                current_lat, current_lng,
-                float(wp["lat"]), float(wp["lng"]),
+                current_lat,
+                current_lng,
+                float(wp["lat"]),
+                float(wp["lng"]),
             )
             dists.append((d, idx, wp))
         except (KeyError, TypeError, ValueError):

@@ -26,8 +26,10 @@ LOCATION_CHECK_INTERVAL_S: int = int(os.getenv("LOCATION_CHECK_INTERVAL_S", "5")
 # In-memory stores (all keyed by session_id)
 _location_store: Dict[str, dict] = {}
 _update_counter: Dict[str, int] = {}
-_last_check: Dict[str, float] = {}       # session_id → monotonic timestamp of last check
-_triggered_beacons: Dict[str, Set[str]] = {}  # session_id → set of already-fired zone IDs
+_last_check: Dict[str, float] = {}  # session_id → monotonic timestamp of last check
+_triggered_beacons: Dict[
+    str, Set[str]
+] = {}  # session_id → set of already-fired zone IDs
 _LOG_EVERY_N = 5  # log position details every N updates to avoid flooding
 
 
@@ -37,7 +39,10 @@ def _haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     dphi = math.radians(lat2 - lat1)
     dlam = math.radians(lng2 - lng1)
-    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
+    a = (
+        math.sin(dphi / 2) ** 2
+        + math.cos(phi1) * math.cos(phi2) * math.sin(dlam / 2) ** 2
+    )
     return 2 * R * math.asin(math.sqrt(a))
 
 
@@ -72,11 +77,13 @@ def _process_location(update: LocationUpdate) -> List[dict]:
     for zone_id in newly_entered:
         triggered.add(zone_id)
         message = get_announcement(zone_id, points)
-        notifications.append({
-            "type": "beacon_entered",
-            "zone_id": zone_id,
-            "message": message,
-        })
+        notifications.append(
+            {
+                "type": "beacon_entered",
+                "zone_id": zone_id,
+                "message": message,
+            }
+        )
 
     if notifications:
         sid = update.session_id[:8]
@@ -102,9 +109,7 @@ def receive_location(update: LocationUpdate):
         )
         _update_counter[update.session_id] = 0
     else:
-        dist_m = _haversine_m(
-            existing["lat"], existing["lng"], update.lat, update.lng
-        )
+        dist_m = _haversine_m(existing["lat"], existing["lng"], update.lat, update.lng)
         count = _update_counter.get(update.session_id, 0) + 1
         _update_counter[update.session_id] = count
 
@@ -131,7 +136,11 @@ def receive_location(update: LocationUpdate):
     _location_store[update.session_id] = record
 
     notifications = _process_location(update)
-    return {"status": "ok", "session_id": update.session_id, "notifications": notifications}
+    return {
+        "status": "ok",
+        "session_id": update.session_id,
+        "notifications": notifications,
+    }
 
 
 @router.get("/{session_id}")
@@ -168,4 +177,3 @@ def clear_location(session_id: str):
     else:
         logger.info(f"[Location] CLEAR (not found) | session={sid_short}...")
     return {"status": "cleared", "session_id": session_id}
-

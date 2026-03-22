@@ -34,6 +34,7 @@ logger = get_logger(__name__)
 
 # ── Tool-call log helper ──────────────────────────────────────────────────────
 
+
 def _log_tool_calls(run: Any, phase: str) -> None:
     """Parse an Agno run result and log every tool call and result."""
     messages = getattr(run, "messages", None) or []
@@ -80,11 +81,13 @@ app: FastAPI = agent_os.get_app()
 # noisy ERROR for each missing table (e.g. ai.agno_approvals) and adds latency
 # to the first visitor request.
 
+
 @app.on_event("startup")
 async def _create_agno_tables() -> None:
     """Ensure all Agno infrastructure tables exist in the ai schema."""
     try:
         from .db.connections import agent_db  # lazy import — avoids import-time DB call
+
         await agent_db._create_all_tables()
         logger.info("[startup] Agno DB tables verified / created in ai schema")
     except Exception as exc:
@@ -195,7 +198,8 @@ async def tour(request: _TourRequest):
         logger.info(f"[/tour] Phase 3 — guide_agent response: {guide_response!r}")
         return _TourResponse(
             phase="guided_tour",
-            message=guide_response or "I'm not sure about that. Please ask a staff member.",
+            message=guide_response
+            or "I'm not sure about that. Please ask a staff member.",
         )
 
     # ── Phase 1: Onboarding — generate questions ──────────────────────────────

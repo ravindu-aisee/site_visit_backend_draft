@@ -23,6 +23,7 @@ _STEPS_PER_SEGMENT: int = 30
 def _fallback_routes() -> list:
     """Return hardcoded route data when DB is unavailable or empty."""
     import garden_data
+
     garden_data.warn_if_used("ROUTE_POINTS / ROUTE_ORDER / BEACON_ANNOUNCEMENTS")
 
     route_pts = {pt["id"]: pt for pt in garden_data.ROUTE_POINTS}
@@ -51,6 +52,7 @@ def _fallback_routes() -> list:
 def _fallback_facilities() -> list:
     """Return hardcoded facility data when DB is unavailable or empty."""
     import garden_data
+
     garden_data.warn_if_used("FACILITIES")
 
     return [
